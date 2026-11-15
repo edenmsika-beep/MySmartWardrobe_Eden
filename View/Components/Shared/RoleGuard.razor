@@ -1,0 +1,47 @@
+@* נוסף בשלב 8. שומר הכניסה של הדפים המוגנים (בקרת גישה לפי תפקיד - RBAC).
+   עוטפים בו את התוכן של דף מוגן, ומעבירים את התפקידים המורשים. דוגמה:
+   <RoleGuard Roles="@UserSession.AdminRole"> ...התוכן של הדף... </RoleGuard>
+   - אין משתמש מחובר     -> מעבר לדף הכניסה
+   - התפקיד לא מתאים     -> מעבר לדף "אין הרשאה"
+   - התפקיד מתאים        -> התוכן מוצג
+   חשוב: זו הגנה בתצוגה בלבד. היא קובעת מה המשתמש רואה, אבל מי שפונה ל-API ישירות לא עובר דרכה. *@
+@inject UserSession Session
+@inject NavigationManager Navigation
+
+@if (isAllowed)
+{
+    @ChildContent
+}
+
+@code {
+    // התפקידים שמורשים לראות את הדף, מופרדים בפסיק. למשל "Admin" או "User,Consultant"
+    [Parameter] public string Roles { get; set; } = "";
+
+    // התוכן של הדף המוגן
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // true רק אחרי שהבדיקה עברה
+    private bool isAllowed = false;
+
+    // הבדיקה רצה לפני שהתוכן מוצג
+    protected override void OnInitialized()
+    {
+        // אין משתמש מחובר
+        if (!Session.IsLoggedIn)
+        {
+            Navigation.NavigateTo("login");
+            return;
+        }
+
+        // יש משתמש מחובר, אבל התפקיד שלו לא ברשימה
+        string[] allowedRoles = Roles.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (!allowedRoles.Contains(Session.RoleName))
+        {
+            Navigation.NavigateTo("access-denied");
+            return;
+        }
+
+        // התפקיד מתאים
+        isAllowed = true;
+    }
+}

@@ -1,0 +1,35 @@
+@page "/profile"
+@* נוסף בשלב 9. דף "הפרופיל שלי": עריכת אימייל וסיסמה. פתוח לכל משתמש מחובר, בכל תפקיד.
+   שלב עיצובי: הטופס עוד לא שומר כלום. את השמירה נכתוב בשלב הבא. *@
+@inject UserSession Session
+
+<PageTitle>הפרופיל שלי | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@($"{UserSession.AdminRole},{UserSession.UserRole},{UserSession.ConsultantRole}")">
+    <section class="auth-section py-3 py-md-5">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <a href="@Session.GetHomePage()" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לאזור שלי</a>
+
+                    <Win Title="הפרופיל שלי" TitleEn="profile.exe" BodyClass="p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <span class="avatar" aria-hidden="true">♥</span>
+                            <p class="profile-name mt-2 mb-1" dir="ltr">@Session.Username</p>
+                            <span class="role-badge">@Session.RoleName</span>
+                        </div>
+
+                        <h2 class="h5 mb-3">✉ שינוי אימייל</h2>
+                        <Field Id="profile-email" Label="אימייל חדש" Type="email" Dir="ltr" Placeholder="@Session.Email" />
+                        <button type="button" class="btn btn-outline-primary w-100 mb-4">שמירת אימייל</button>
+
+                        <h2 class="h5 mb-3">🔒 שינוי סיסמה</h2>
+                        <Field Id="profile-password" Label="סיסמה חדשה" Type="password" Dir="ltr" />
+                        <Field Id="profile-confirm" Label="אימות סיסמה" Type="password" Dir="ltr" />
+                        <button type="button" class="btn btn-primary w-100">♥ שמירת סיסמה</button>
+                    </Win>
+                </div>
+            </div>
+        </div>
+    </section>
+</RoleGuard>

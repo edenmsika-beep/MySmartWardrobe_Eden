@@ -25,7 +25,14 @@ namespace MySmartWardrobe.Controllers
         [HttpGet]
         public async Task<ActionResult<List<User>>> GetAll()
         {
-            return Ok(await userDB.GetAllUsersAsync());
+            List<User> users = await userDB.GetAllUsersAsync();
+
+            // גרסה 7: הגיבוב לא יוצא מה-API
+            foreach (User user in users)
+            {
+                user.PasswordHash = string.Empty;
+            }
+            return Ok(users);
         }
 
         // שליפת משתמש לפי מזהה. המזהה מגיע מסוף הכתובת וחייב להיות מספר שלם.
@@ -34,7 +41,14 @@ namespace MySmartWardrobe.Controllers
         public async Task<ActionResult<User>> GetById(int id)
         {
             User? user = await userDB.GetUserByIdAsync(id);
-            return user == null ? NotFound() : Ok(user);
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            // גרסה 7: הגיבוב לא יוצא מה-API
+            user.PasswordHash = string.Empty;
+            return Ok(user);
         }
 
         // בדיקה אם שם משתמש תפוס. מחזיר אמת או שקר
@@ -81,6 +95,9 @@ namespace MySmartWardrobe.Controllers
                 return BadRequest(ex.Message);
             }
 
+            // גרסה 7: הסיסמה לא חוזרת בתשובה
+            user.PasswordHash = string.Empty;
+
             // קוד 201: המשתמש נוצר. התשובה כוללת את המשתמש ואת הכתובת שבה אפשר לשלוף אותו
             return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
         }
@@ -91,7 +108,14 @@ namespace MySmartWardrobe.Controllers
         public async Task<ActionResult<User>> Login([FromBody] User credentials)
         {
             User? user = await userDB.CheckLoginAsync(credentials.Username, credentials.PasswordHash);
-            return user == null ? Unauthorized() : Ok(user);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            // גרסה 7: הגיבוב לא יוצא מה-API
+            user.PasswordHash = string.Empty;
+            return Ok(user);
         }
 
         // שינוי תפקיד. שם התפקיד החדש מגיע בכתובת.

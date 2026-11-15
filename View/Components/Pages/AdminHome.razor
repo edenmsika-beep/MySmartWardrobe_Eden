@@ -1,0 +1,92 @@
+@page "/admin"
+@* נוסף בשלב 8, עוצב בשלב 9.
+   הדף הראשי של המנהלת (תפקיד Admin): תמונת מצב של האתר וגישה לכל אפשרויות הניהול.
+   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@inject UserSession Session
+
+<PageTitle>ניהול | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.AdminRole">
+    <div class="container-xl">
+
+        @* ===== פתיחה ===== *@
+        <Win Title="לוח ניהול" TitleEn="control_panel.exe" CssClass="mb-3" BodyClass="p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <p class="kicker mb-1">♥ אזור מנהלת ♥</p>
+                    <h1 class="h2 mb-2">היי <span class="hl" dir="ltr">@Session.Username</span>, הנה מה שקורה באתר</h1>
+                    <p class="mb-0">תמונת מצב של היום, וכל כלי הניהול במקום אחד.</p>
+                </div>
+                <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                    <a href="/admin/users" class="btn btn-primary">☺ ניהול משתמשים</a>
+                </div>
+            </div>
+        </Win>
+
+        @* ===== תמונת מצב ===== *@
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><StatTile Icon="☺" Number="11" Label="משתמשים רשומים" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="♥" Number="356" Label="פריטים בארונות" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="✿" Number="74" Label="לוקים שנשמרו" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="★" Number="24" Label="תמונות השראה" /></div>
+        </div>
+
+        <div class="row g-3">
+            @* ===== כלי ניהול ===== *@
+            <aside class="col-lg-3">
+                <nav class="side-menu d-flex flex-column gap-2" aria-label="כלי ניהול">
+                    <a href="/admin" class="side-btn active">⌂ לוח ניהול</a>
+                    <a href="/admin/users" class="side-btn">☺ משתמשים <span class="side-count">11</span></a>
+                    <a href="#roles" class="side-btn">♛ תפקידים <span class="side-count">3</span></a>
+                    <a href="#latest" class="side-btn">✚ נרשמו לאחרונה</a>
+                    <a href="/new-look" class="side-btn">★ פרסום לוק</a>
+                    <a href="/profile" class="side-btn">⚙ הפרופיל שלי</a>
+                </nav>
+            </aside>
+
+            <div class="col-lg-9">
+                <div class="row g-3">
+                    @* ===== משתמשים לפי תפקיד ===== *@
+                    <div class="col-md-5">
+                        <Win Title="לפי תפקיד" TitleEn="roles.dat" ShowButtons="false" CssClass="h-100">
+                            <div id="roles">
+                                <div class="d-flex align-items-center gap-2 mb-2 small">
+                                    <span class="w-label">מנהלות</span>
+                                    <div class="progress flex-grow-1" role="progressbar" aria-label="מנהלות" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: 18%"></div>
+                                    </div>
+                                    <span class="num">2</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 mb-2 small">
+                                    <span class="w-label">משתמשות</span>
+                                    <div class="progress flex-grow-1" role="progressbar" aria-label="משתמשות" aria-valuenow="73" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: 73%"></div>
+                                    </div>
+                                    <span class="num">8</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 small">
+                                    <span class="w-label">יועצות</span>
+                                    <div class="progress flex-grow-1" role="progressbar" aria-label="יועצות" aria-valuenow="9" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: 9%"></div>
+                                    </div>
+                                    <span class="num">1</span>
+                                </div>
+                            </div>
+                        </Win>
+                    </div>
+
+                    @* ===== נרשמו לאחרונה ===== *@
+                    <div class="col-md-7">
+                        <Win Title="נרשמו לאחרונה" TitleEn="latest.log" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
+                            <ol id="latest" class="list-rows list-unstyled mb-0">
+                                <li><span class="step-num">☺</span><div class="flex-grow-1"><strong dir="ltr">guy_p</strong><div class="item-meta">לפני שעתיים</div></div><span class="role-badge">משתמשת</span></li>
+                                <li><span class="step-num">☺</span><div class="flex-grow-1"><strong dir="ltr">shira_l</strong><div class="item-meta">אתמול</div></div><span class="role-badge">משתמשת</span></li>
+                                <li><span class="step-num">☺</span><div class="flex-grow-1"><strong dir="ltr">consultant1</strong><div class="item-meta">לפני 3 ימים</div></div><span class="role-badge role-consultant">יועצת</span></li>
+                            </ol>
+                        </Win>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

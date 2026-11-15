@@ -1,0 +1,39 @@
+@* נוסף בשלב 9. רכיב משותף: "חלון" בסגנון מחשב משנות ה-2000 (מסגרת, פס כותרת ותוכן).
+   משמש את כל הדפים הפנימיים, כדי לא להעתיק את אותו HTML שוב ושוב. דוגמה:
+   <Win Title="הארון שלי" TitleEn="my_items"> ...תוכן... </Win> *@
+
+<section class="win @CssClass">
+    <div class="win-title">
+        <span>♥ @Title
+            @if (!string.IsNullOrEmpty(TitleEn))
+            {
+                <span class="title-en" dir="ltr">(@TitleEn)</span>
+            }
+        </span>
+        @if (ShowButtons)
+        {
+            <span class="win-btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+        }
+    </div>
+    <div class="win-body @BodyClass">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    // הכותרת בעברית
+    [Parameter] public string Title { get; set; } = "";
+
+    // כיתוב קטן באנגלית ליד הכותרת (לא חובה)
+    [Parameter] public string TitleEn { get; set; } = "";
+
+    // הכפתורים הקטנים בפינה (רק לקישוט)
+    [Parameter] public bool ShowButtons { get; set; } = true;
+
+    // מחלקות עיצוב נוספות לחלון ולתוכן שלו
+    [Parameter] public string CssClass { get; set; } = "";
+    [Parameter] public string BodyClass { get; set; } = "";
+
+    // מה שבתוך החלון
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

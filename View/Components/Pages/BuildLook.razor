@@ -1,0 +1,56 @@
+@page "/consultant/build-look"
+@* נוסף בשלב 9. דף "בונים לוק" ליועצת (תפקיד Consultant):
+   היועצת רואה את הבקשה ואת הבגדים שבארון של המשתמשת, בוחרת פריטים, כותבת טיפ ושולחת.
+   שלב עיצובי: הבקשה והארון קבועים לדוגמה, והכפתורים עוד לא עושים כלום. *@
+
+<PageTitle>בונים לוק | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.ConsultantRole">
+    <div class="container-xl">
+        <a href="/consultant" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לבקשות</a>
+
+        <div class="row g-3">
+            @* ===== הבקשה ===== *@
+            <aside class="col-lg-4">
+                <Win Title="הבקשה" TitleEn="request_01" ShowButtons="false" CssClass="mb-3">
+                    <p class="mb-1"><span class="role-badge">משתמשת</span> <strong dir="ltr">dana_c</strong></p>
+                    <h1 class="h4 mt-2 mb-2">חתונה ביום שישי 💍</h1>
+                    <p class="mb-2">"משהו אלגנטי אבל לא לבן. החתונה בגן, בערב."</p>
+                    <p class="item-meta mb-0">נשלח היום · עונה: קיץ</p>
+                </Win>
+
+                <Win Title="הטיפ שלך" TitleEn="tip.txt" ShowButtons="false">
+                    <label for="look-tip" class="form-label">מה כדאי לה לדעת?</label>
+                    <textarea id="look-tip" class="form-control mb-3" rows="4"
+                              placeholder="למשל: התיק הוורוד יקפיץ את הלוק, ונעלי הבלט נוחות לדשא"></textarea>
+                    <button type="button" class="btn btn-primary w-100">♥ שולחים לה את הלוק</button>
+                </Win>
+            </aside>
+
+            @* ===== הארון של המשתמשת ===== *@
+            <div class="col-lg-8">
+                <Win Title="הארון של dana_c" TitleEn="her_closet" CssClass="h-100">
+                    <p class="mb-3">בוחרים פריטים מהארון שלה. הפריטים שנבחרו מסומנים ♥</p>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3 picked">
+                            <ItemCard Image="images/item-polka-bag.jpg" Alt="תיק ורוד עם נקודות"
+                                      Path="her/polka-bag" Text="התיק הוורוד" Meta="נבחר ♥" />
+                        </div>
+                        <div class="col-6 col-md-3 picked">
+                            <ItemCard Image="images/item-shoe-closet.jpg" Alt="ארון נעליים ורוד"
+                                      Path="her/shoe-shelf" Text="נעלי בלט" Meta="נבחר ♥" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-striped-cami.jpg" Alt="גופייה ורודה עם פסים"
+                                      Path="her/striped-cami" Text="גופיית פסים" Meta="קיץ" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-white-dress.jpg" Alt="שמלה לבנה על קולב"
+                                      Path="her/white-dress" Text="שמלה לבנה" Meta="לא לחתונה 😉" />
+                        </div>
+                    </div>
+                </Win>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

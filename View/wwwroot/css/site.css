@@ -8,6 +8,7 @@
    3. סרגל עליון, לוגו ושורת משימות
    4. חלונות ודברים מיוחדים לפרויקט
    5. הודעת השגיאה של Blazor
+   6. דפים פנימיים (שלבים 6-9)
    ========================================================= */
 
 
@@ -824,3 +825,191 @@ h1, h2, h3, h4, h5, h6,
     .blazor-error-boundary::after {
         content: "אופס, משהו השתבש.";
     }
+
+
+/* ---------- 6. דפים פנימיים (שלבים 6-9) ---------- */
+
+/* "שלום, [שם משתמש]" בסרגל העליון - כמו הכיתוב ליד הלוגו */
+.hello-user {
+    color: #ffffff;
+    text-shadow: 1px 1px 0 var(--ms-frame);
+    white-space: nowrap;
+}
+
+/* ===== אריח מספר (רכיב StatTile) - בכל הדפים הראשיים ===== */
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background-color: var(--ms-panel);
+    border: 3px solid var(--ms-frame);
+    border-radius: 6px;
+    padding: .75rem .5rem;
+    box-shadow: inset 2px 2px 0 var(--ms-hi), 4px 4px 0 var(--ms-lime);
+}
+
+.stat-icon {
+    color: var(--ms-pink-dark);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.stat-num {
+    font-family: 'VT323', monospace;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--ms-ink);
+}
+
+.stat-label {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--ms-muted);
+}
+
+/* סמל גדול (דף "אין הרשאה", תיבת העלאה) */
+.big-icon {
+    display: block;
+    font-size: 2.6rem;
+    line-height: 1.2;
+}
+
+/* ===== תיבת העלאת תמונה ===== */
+.upload-box {
+    height: 100%;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.25rem;
+    background-color: var(--ms-pink-soft);
+    border: 3px dashed var(--ms-pink);
+    border-radius: 6px;
+}
+
+/* רשימת בחירה (קטגוריה) - "שקועה" כמו שאר השדות */
+.form-select {
+    border: 2px solid;
+    border-color: var(--ms-lo) var(--ms-hi) var(--ms-hi) var(--ms-lo);
+    border-radius: 2px;
+    box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .15);
+    font-size: 1rem;
+}
+
+    .form-select:focus {
+        border-color: var(--ms-pink-dark);
+        box-shadow: 0 0 0 3px var(--ms-pink-soft);
+    }
+
+/* לוח השראה צר: תמיד שתי עמודות */
+.pin-board-2 {
+    column-count: 2;
+}
+
+/* ===== תגית תפקיד ===== */
+.role-badge {
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    color: #3d2422;
+    background-color: var(--ms-pink-soft);
+    border: 2px solid var(--ms-frame);
+    border-radius: 3px;
+    padding: .1rem .5rem;
+    white-space: nowrap;
+}
+
+[data-bs-theme="dark"] .role-badge {
+    color: #fbe9f0;
+}
+
+.role-admin {
+    background-color: var(--ms-pink);
+    color: #3d2422 !important;
+}
+
+.role-consultant {
+    background-color: var(--ms-lime);
+    color: #3d2422 !important;
+}
+
+/* פריט שהיועצת בחרה ללוק (דף "בונים לוק") - מסגרת ליים ולב בפינה */
+.picked .item-card {
+    border-color: var(--ms-lime-dark);
+    box-shadow: 0 0 0 3px var(--ms-lime), 3px 3px 0 rgba(0, 0, 0, .18);
+    position: relative;
+}
+
+    .picked .item-card::after {
+        content: "♥";
+        position: absolute;
+        top: -.6rem;
+        left: -.6rem;
+        width: 1.6rem;
+        height: 1.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        background-color: var(--ms-pink-dark);
+        border: 2px solid var(--ms-frame);
+        border-radius: 50%;
+    }
+
+/* ===== טבלה בסגנון האתר (ניהול משתמשים) ===== */
+.ms-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ms-ink);
+    border: 2px solid var(--ms-frame);
+}
+
+    .ms-table thead th {
+        background: linear-gradient(180deg, var(--ms-title-1), var(--ms-title-2));
+        color: #ffffff;
+        text-shadow: 1px 1px 0 var(--ms-frame);
+        border-bottom: 2px solid var(--ms-frame);
+        white-space: nowrap;
+    }
+
+    .ms-table td {
+        border-bottom: 2px dotted var(--ms-lo);
+        white-space: nowrap;
+    }
+
+.state-on {
+    font-weight: 700;
+    color: var(--ms-lime-dark);
+}
+
+.state-off {
+    font-weight: 700;
+    color: #e0245e;
+}
+
+.search-box {
+    max-width: 280px;
+}
+
+@media (max-width: 575px) {
+    .search-box {
+        max-width: 100%;
+    }
+}
+
+/* ===== דף "הפרטים שלי" ===== */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 2rem;
+    color: #ffffff;
+    background: linear-gradient(180deg, var(--ms-title-1), var(--ms-title-2));
+    border: 3px solid var(--ms-frame);
+    border-radius: 50%;
+    box-shadow: 3px 3px 0 var(--ms-lime);
+}

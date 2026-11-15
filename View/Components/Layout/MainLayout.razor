@@ -1,4 +1,7 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject UserSession Session
+@inject NavigationManager Navigation
 
 <div class="desktop d-flex flex-column min-vh-100">
 
@@ -7,8 +10,20 @@
         <div class="container-xl d-flex justify-content-between align-items-center gap-2 py-2">
             <Logo />
             <nav class="d-flex align-items-center gap-2">
-                <a href="/login" class="btn btn-outline-primary btn-sm d-none d-sm-inline-block">כניסה</a>
-                <a href="/register" class="btn btn-primary btn-sm">הרשמה</a>
+                @* גרסה 6: "שלום, אורח" או "שלום, [שם משתמש]" *@
+                @if (Session.IsLoggedIn)
+                {
+                    <span class="hello-user fw-semibold d-none d-sm-inline">שלום, @Session.Username ♥</span>
+                    @* שלב 8: קישור לדף הראשי של התפקיד *@
+                    <a href="@Session.GetHomePage()" class="btn btn-primary btn-sm">♥ האזור שלי</a>
+                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Logout">יציאה</button>
+                }
+                else
+                {
+                    <span class="hello-user fw-semibold d-none d-md-inline">שלום, אורח</span>
+                    <a href="/login" class="btn btn-outline-primary btn-sm d-none d-sm-inline-block">כניסה</a>
+                    <a href="/register" class="btn btn-primary btn-sm">הרשמה</a>
+                }
                 <button type="button" class="btn btn-outline-primary btn-sm theme-toggle" onclick="toggleTheme()"
                         aria-label="מעבר בין מצב יום ולילה" title="יום / לילה">
                     <span class="theme-night">☾</span>
@@ -41,3 +56,30 @@
     <a href="." class="reload">רענון</a>
     <span class="dismiss">✕</span>
 </div>
+
+@code {
+    // גרסה 6: נרשמים לאירוע של השירות, כדי שהסרגל יתעדכן מיד אחרי כניסה או יציאה
+    protected override void OnInitialized()
+    {
+        Session.OnChange += OnSessionChanged;
+    }
+
+    // מעדכנים את הסרגל. InvokeAsync מוודאת שהעדכון ירוץ בצורה בטוחה
+    private void OnSessionChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    // יציאה: מנקים את השירות וחוזרים לדף הבית
+    private void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("");
+    }
+
+    // כשהרכיב נסגר, מבטלים את ההרשמה לאירוע
+    public void Dispose()
+    {
+        Session.OnChange -= OnSessionChanged;
+    }
+}

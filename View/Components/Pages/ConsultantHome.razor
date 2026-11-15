@@ -1,0 +1,86 @@
+@page "/consultant"
+@* נוסף בשלב 8, עוצב בשלב 9.
+   הדף הראשי של יועצת סטיילינג (תפקיד Consultant): רשימת הבקשות של משתמשות שביקשו עזרה בבניית לוק.
+   היועצת בוחרת בקשה ובונה למשתמשת לוק מהבגדים שכבר יש לה בארון.
+   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@inject UserSession Session
+
+<PageTitle>בקשות ייעוץ | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.ConsultantRole">
+    <div class="container-xl">
+
+        @* ===== פתיחה ===== *@
+        <Win Title="בקשות ייעוץ" TitleEn="advice_inbox.exe" CssClass="mb-3" BodyClass="p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <p class="kicker mb-1">♥ אזור יועצת ♥</p>
+                    <h1 class="h2 mb-2">היי <span class="hl" dir="ltr">@Session.Username</span>, מי צריכה אותך היום?</h1>
+                    <p class="mb-0">כל בקשה היא משתמשת עם ארון מלא ו"אין לי מה ללבוש". בואי נעזור 💅</p>
+                </div>
+                <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                    <a href="/new-look" class="btn btn-outline-primary">+ לוק חדש</a>
+                    <a href="/profile" class="btn btn-outline-primary">הפרופיל שלי</a>
+                </div>
+            </div>
+        </Win>
+
+        @* ===== מספרים ===== *@
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><StatTile Icon="✉" Number="5" Label="בקשות חדשות" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="✂" Number="2" Label="בעבודה" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="✔" Number="31" Label="לוקים שבניתי" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="★" Number="4.9" Label="דירוג ממוצע" /></div>
+        </div>
+
+        <div class="row g-3">
+            @* ===== הבקשות ===== *@
+            <div class="col-lg-8">
+                <Win Title="הבקשות שמחכות לך" TitleEn="requests.txt" CssClass="h-100" BodyClass="p-0">
+                    <div class="d-flex flex-wrap gap-2 p-3 pb-0">
+                        <span class="pill pill-on">חדשות (5)</span>
+                        <span class="pill">בעבודה (2)</span>
+                        <span class="pill">נשלחו</span>
+                    </div>
+                    <ul class="list-rows list-unstyled mb-0">
+                        <li>
+                            <span class="step-num">♥</span>
+                            <div class="flex-grow-1">
+                                <strong>חתונה ביום שישי 💍</strong> · <span dir="ltr">dana_c</span>
+                                <div class="item-meta">"משהו אלגנטי אבל לא לבן" · נשלח היום</div>
+                            </div>
+                            <a href="/consultant/build-look" class="btn btn-primary btn-sm">בונים לוק</a>
+                        </li>
+                        <li>
+                            <span class="step-num">♥</span>
+                            <div class="flex-grow-1">
+                                <strong>ראיון עבודה 💼</strong> · <span dir="ltr">noa_m</span>
+                                <div class="item-meta">"רוצה להיראות רצינית ועדיין אני" · נשלח אתמול</div>
+                            </div>
+                            <a href="/consultant/build-look" class="btn btn-primary btn-sm">בונים לוק</a>
+                        </li>
+                        <li>
+                            <span class="step-num">♥</span>
+                            <div class="flex-grow-1">
+                                <strong>טיול בצפון 🌲</strong> · <span dir="ltr">maya_s</span>
+                                <div class="item-meta">"נוח, חם, ושיהיה יפה בתמונות" · נשלח לפני יומיים</div>
+                            </div>
+                            <a href="/consultant/build-look" class="btn btn-primary btn-sm">בונים לוק</a>
+                        </li>
+                    </ul>
+                </Win>
+            </div>
+
+            @* ===== תודות ממשתמשות ===== *@
+            <div class="col-lg-4">
+                <Win Title="מה אמרו עלייך" TitleEn="love.txt" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
+                    <ul class="list-rows list-unstyled mb-0">
+                        <li><span class="step-num">★</span><div><strong dir="ltr">shira_l</strong> "הלוק לבר מצווה היה מושלם!"</div></li>
+                        <li><span class="step-num">★</span><div><strong dir="ltr">ron_b</strong> "לא ידעתי שיש לי כאלה בגדים 😂"</div></li>
+                        <li><span class="step-num">★</span><div><strong dir="ltr">guy_p</strong> "תודה, חסכת לי קניות"</div></li>
+                    </ul>
+                </Win>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

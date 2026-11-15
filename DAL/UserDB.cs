@@ -34,7 +34,8 @@ namespace DAL
             using var command = new MySqlCommand(sql, connection);
             command.Parameters.AddWithValue("@Username", user.Username);
             command.Parameters.AddWithValue("@Email", user.Email);
-            command.Parameters.AddWithValue("@Password", user.PasswordHash);
+            // גרסה 7: שומרים רק את הגיבוב של הסיסמה, לא את הסיסמה עצמה
+            command.Parameters.AddWithValue("@Password", BCrypt.Net.BCrypt.HashPassword(user.PasswordHash));
             command.Parameters.AddWithValue("@RoleName", roleName);
 
             int rows = await command.ExecuteNonQueryAsync();
@@ -92,7 +93,13 @@ namespace DAL
 
             User user = ReadUser(reader);
 
-            return user.PasswordHash == password ? user : null;
+            // גרסה 7: בדיקה מול הגיבוב השמור (במקום השוואה עם ==).
+            // Verify שולפת את המלח מהגיבוב, מגבבת איתו את הסיסמה שהוקלדה ומשווה
+            if (BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+            {
+                return user;
+            }
+            return null;
         }
 
         // שליפת משתמש לפי מזהה
@@ -190,7 +197,8 @@ namespace DAL
             await connection.OpenAsync();
 
             using var command = new MySqlCommand(sql, connection);
-            command.Parameters.AddWithValue("@Password", newPassword);
+            // גרסה 7: שומרים את הגיבוב של הסיסמה החדשה
+            command.Parameters.AddWithValue("@Password", BCrypt.Net.BCrypt.HashPassword(newPassword));
             command.Parameters.AddWithValue("@UserId", userId);
 
             return await command.ExecuteNonQueryAsync() > 0;

@@ -174,21 +174,25 @@ namespace DAL
 
             if (count == 0)
             {
+                // שלב 8: נוסף תפקיד שלישי - Consultant (יועצת סטיילינג שבונה לוקים למשתמשות מהבגדים שלהן)
                 string insertSql = @"
                     INSERT INTO Roles (RoleName)
-                    VALUES (@admin), (@user);";
+                    VALUES (@admin), (@user), (@consultant);";
 
                 await using var insertCommand =
                     new MySqlCommand(insertSql, connection);
 
                 insertCommand.Parameters.AddWithValue("@admin", "Admin");
                 insertCommand.Parameters.AddWithValue("@user", "User");
+                insertCommand.Parameters.AddWithValue("@consultant", "Consultant");
 
                 await insertCommand.ExecuteNonQueryAsync();
             }
         }
 
-        // הכנסת שני מנהלים ושמונה משתמשים רק אם טבלת המשתמשים ריקה
+        // הכנסת שני מנהלים, שמונה משתמשים ויועצת אחת, רק אם טבלת המשתמשים ריקה.
+        // גרסה 7: השאילתה הקודמת כתבה את הסיסמאות כמו שהן בתוך ה-SQL.
+        // עכשיו כל משתמש נוסף בנפרד, עם גיבוב של הסיסמה, ולכן הקוד השתנה
         private static async Task SeedUsersAsync(string connectionString)
         {
             var builder = new MySqlConnectionStringBuilder(connectionString);
@@ -209,40 +213,44 @@ namespace DAL
 
             if (count == 0)
             {
-                // שליפת ה-RoleId של Admin ושל User מהמסד
-                string getRoleIdSql = "SELECT RoleId FROM Roles WHERE RoleName = @roleName;";
+                // משתמשי הדמו: שם משתמש, אימייל, סיסמה ושם התפקיד
+                string[,] demoUsers =
+                {
+                    // מנהלים
+                    { "admin1", "admin1@smartwardrobe.com", "AdminPass123!", "Admin" },
+                    { "admin2", "admin2@smartwardrobe.com", "AdminPass123!", "Admin" },
 
-                await using var getAdminRoleCmd = new MySqlCommand(getRoleIdSql, connection);
-                getAdminRoleCmd.Parameters.AddWithValue("@roleName", "Admin");
-                int adminRoleId = Convert.ToInt32(await getAdminRoleCmd.ExecuteScalarAsync());
+                    // משתמשים רגילים
+                    { "dana_c", "dana@example.com", "UserPass123!", "User" },
+                    { "yossi_k", "yossi@example.com", "UserPass123!", "User" },
+                    { "noa_m", "noa@example.com", "UserPass123!", "User" },
+                    { "ron_b", "ron@example.com", "UserPass123!", "User" },
+                    { "maya_s", "maya@example.com", "UserPass123!", "User" },
+                    { "omer_d", "omer@example.com", "UserPass123!", "User" },
+                    { "shira_l", "shira@example.com", "UserPass123!", "User" },
+                    { "guy_p", "guy@example.com", "UserPass123!", "User" },
 
-                await using var getUserRoleCmd = new MySqlCommand(getRoleIdSql, connection);
-                getUserRoleCmd.Parameters.AddWithValue("@roleName", "User");
-                int userRoleId = Convert.ToInt32(await getUserRoleCmd.ExecuteScalarAsync());
+                    // שלב 8: יועצת סטיילינג, כדי שיהיה משתמש לבדיקה בכל תפקיד
+                    { "consultant1", "consultant1@smartwardrobe.com", "ConsultantPass123!", "Consultant" }
+                };
 
-                // שאילתת ההכנסה של 2 מנהלים ו-8 משתמשים
-                string insertUsersSql = @"
+                // מזהה התפקיד נשלף בשאילתה פנימית לפי שם התפקיד
+                string insertUserSql = @"
                     INSERT INTO Users (Username, Email, PasswordHash, RoleId, IsActive)
-                    VALUES 
-                    -- מנהלים (RoleId = Admin)
-                    ('admin1', 'admin1@smartwardrobe.com', 'AdminPass123!', @adminRoleId, TRUE),
-                    ('admin2', 'admin2@smartwardrobe.com', 'AdminPass123!', @adminRoleId, TRUE),
+                    VALUES (@Username, @Email, @Hash,
+                            (SELECT RoleId FROM Roles WHERE RoleName = @RoleName), TRUE);";
 
-                    -- משתמשים רגילים (RoleId = User)
-                    ('dana_c', 'dana@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('yossi_k', 'yossi@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('noa_m', 'noa@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('ron_b', 'ron@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('maya_s', 'maya@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('omer_d', 'omer@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('shira_l', 'shira@example.com', 'UserPass123!', @userRoleId, TRUE),
-                    ('guy_p', 'guy@example.com', 'UserPass123!', @userRoleId, TRUE);";
+                for (int i = 0; i < demoUsers.GetLength(0); i++)
+                {
+                    await using var insertCommand = new MySqlCommand(insertUserSql, connection);
+                    insertCommand.Parameters.AddWithValue("@Username", demoUsers[i, 0]);
+                    insertCommand.Parameters.AddWithValue("@Email", demoUsers[i, 1]);
+                    // גרסה 7: הסיסמה נשמרת מגובבת
+                    insertCommand.Parameters.AddWithValue("@Hash", BCrypt.Net.BCrypt.HashPassword(demoUsers[i, 2]));
+                    insertCommand.Parameters.AddWithValue("@RoleName", demoUsers[i, 3]);
 
-                await using var insertCommand = new MySqlCommand(insertUsersSql, connection);
-                insertCommand.Parameters.AddWithValue("@adminRoleId", adminRoleId);
-                insertCommand.Parameters.AddWithValue("@userRoleId", userRoleId);
-
-                await insertCommand.ExecuteNonQueryAsync();
+                    await insertCommand.ExecuteNonQueryAsync();
+                }
             }
         }
     }

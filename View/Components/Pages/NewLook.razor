@@ -1,0 +1,55 @@
+@page "/new-look"
+@* נוסף בשלב 9. דף פרסום לוק חדש ללוח ההשראה.
+   פתוח לכל המשתמשות המחוברות, בכל תפקיד: באתר שלנו כולן מפרסמות לוקים.
+   שלב עיצובי: הטופס עוד לא שומר כלום. את השמירה נכתוב בשלב הבא. *@
+@inject UserSession Session
+
+<PageTitle>לוק חדש | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@($"{UserSession.AdminRole},{UserSession.UserRole},{UserSession.ConsultantRole}")">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <a href="@Session.GetHomePage()" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לאזור שלי</a>
+
+                <Win Title="לוק חדש" TitleEn="new_pin.exe" BodyClass="p-4 p-md-5">
+                    <h1 class="h2 mb-4">משתפים השראה ★</h1>
+
+                    <div class="row g-4">
+                        @* ===== תמונה ===== *@
+                        <div class="col-md-5">
+                            <div class="upload-box">
+                                <span class="big-icon" aria-hidden="true">🖼</span>
+                                <p class="fw-bold mb-1">גוררים לכאן את תמונת הלוק</p>
+                                <p class="small mb-3">או בוחרים מהמחשב (JPG / PNG)</p>
+                                <button type="button" class="btn btn-outline-primary btn-sm">בחירת תמונה</button>
+                            </div>
+                        </div>
+
+                        @* ===== פרטי הלוק ===== *@
+                        <div class="col-md-7">
+                            <Field Id="look-title" Label="שם הלוק" Placeholder="למשל 3 לוקים לקיץ" />
+
+                            <div class="mb-3">
+                                <label for="look-category" class="form-label">קטגוריה מתאימה</label>
+                                <select id="look-category" class="form-select form-select-lg">
+                                    <option>יומיומי</option>
+                                    <option>ערב</option>
+                                    <option>קיץ</option>
+                                    <option>אקססוריז</option>
+                                </select>
+                            </div>
+
+                            <Field Id="look-color" Label="צבע מוביל" Placeholder="למשל ליים" />
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-primary btn-lg flex-grow-1">♥ מפרסמים</button>
+                                <button type="button" class="btn btn-outline-primary btn-lg">שמירה כטיוטה</button>
+                            </div>
+                        </div>
+                    </div>
+                </Win>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

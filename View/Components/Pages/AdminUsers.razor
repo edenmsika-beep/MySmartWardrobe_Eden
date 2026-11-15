@@ -1,0 +1,78 @@
+@page "/admin/users"
+@* נוסף בשלב 9. דף ניהול משתמשים, למנהלת בלבד (תפקיד Admin):
+   רשימת המשתמשים, התפקיד של כל אחד, ופעולות שינוי תפקיד וחסימה.
+   שלב עיצובי: הרשימה קבועה לדוגמה והכפתורים עוד לא עושים כלום. *@
+
+<PageTitle>ניהול משתמשים | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.AdminRole">
+    <div class="container-xl">
+        <a href="/admin" class="btn btn-outline-primary btn-sm mb-3">→ חזרה ללוח הניהול</a>
+
+        <Win Title="ניהול משתמשים" TitleEn="users.db" BodyClass="p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0">כל המשתמשים ☺</h1>
+                <input type="search" class="form-control search-box" placeholder="חיפוש לפי שם או אימייל" aria-label="חיפוש משתמש" />
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="pill pill-on">הכל (11)</span>
+                <span class="pill">מנהלות (2)</span>
+                <span class="pill">משתמשות (8)</span>
+                <span class="pill">יועצות (1)</span>
+            </div>
+
+            @* בטלפון הטבלה נגללת הצידה בתוך החלון *@
+            <div class="table-responsive">
+                <table class="table ms-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">שם משתמש</th>
+                            <th scope="col">אימייל</th>
+                            <th scope="col">תפקיד</th>
+                            <th scope="col">מצב</th>
+                            <th scope="col">פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td dir="ltr" class="text-end fw-bold">admin1</td>
+                            <td dir="ltr" class="text-end">admin1@@smartwardrobe.com</td>
+                            <td><span class="role-badge role-admin">מנהלת</span></td>
+                            <td><span class="state-on">● פעיל</span></td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
+                        </tr>
+                        <tr>
+                            <td dir="ltr" class="text-end fw-bold">consultant1</td>
+                            <td dir="ltr" class="text-end">consultant1@@smartwardrobe.com</td>
+                            <td><span class="role-badge role-consultant">יועצת</span></td>
+                            <td><span class="state-on">● פעיל</span></td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
+                        </tr>
+                        <tr>
+                            <td dir="ltr" class="text-end fw-bold">dana_c</td>
+                            <td dir="ltr" class="text-end">dana@@example.com</td>
+                            <td><span class="role-badge">משתמשת</span></td>
+                            <td><span class="state-on">● פעיל</span></td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
+                        </tr>
+                        <tr>
+                            <td dir="ltr" class="text-end fw-bold">noa_m</td>
+                            <td dir="ltr" class="text-end">noa@@example.com</td>
+                            <td><span class="role-badge">משתמשת</span></td>
+                            <td><span class="state-on">● פעיל</span></td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
+                        </tr>
+                        <tr>
+                            <td dir="ltr" class="text-end fw-bold">ron_b</td>
+                            <td dir="ltr" class="text-end">ron@@example.com</td>
+                            <td><span class="role-badge">משתמשת</span></td>
+                            <td><span class="state-off">○ חסום</span></td>
+                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </Win>
+    </div>
+</RoleGuard>

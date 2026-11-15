@@ -1,0 +1,40 @@
+@page "/my-closet/advice"
+@* נוסף בשלב 9. דף "מבקשים ייעוץ" למשתמשת רגילה (תפקיד User):
+   המשתמשת מספרת לאיזה אירוע היא צריכה לוק, ויועצת סטיילינג בונה לה לוק מהבגדים שבארון שלה.
+   שלב עיצובי: הטופס עוד לא שולח כלום. את השליחה נכתוב בשלב הבא. *@
+
+<PageTitle>מבקשים ייעוץ | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.UserRole">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7">
+                <a href="/my-closet" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לארון</a>
+
+                <Win Title="מבקשים ייעוץ" TitleEn="help_me.exe" BodyClass="p-4 p-md-5">
+                    <h1 class="h2 mb-2">אין לך מה ללבוש? 🙋‍♀️</h1>
+                    <p class="mb-4">ספרי לנו לאן את הולכת, ויועצת תבנה לך לוק מהבגדים שכבר יש לך בארון ♥</p>
+
+                    <Field Id="advice-event" Label="לאיזה אירוע?" Placeholder="למשל חתונה, ראיון עבודה, טיול" />
+                    <Field Id="advice-date" Label="מתי?" Type="date" />
+
+                    <p class="form-label mb-2">איזה סגנון בא לך?</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="pill pill-on">אלגנטי</span>
+                        <span class="pill">יומיומי</span>
+                        <span class="pill">ספורטיבי</span>
+                        <span class="pill">צבעוני</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="advice-notes" class="form-label">עוד משהו שחשוב שהיועצת תדע?</label>
+                        <textarea id="advice-notes" class="form-control" rows="3"
+                                  placeholder="למשל: לא לבן, ושיהיה נוח לרקוד"></textarea>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-lg w-100">♥ שולחים ליועצת</button>
+                </Win>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

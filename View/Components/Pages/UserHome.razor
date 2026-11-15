@@ -1,0 +1,119 @@
+@page "/my-closet"
+@* נוסף בשלב 8, עוצב בשלב 9.
+   הדף הראשי של משתמשת רגילה (תפקיד User): מה רואים מיד אחרי הכניסה ומה אפשר לעשות באתר.
+   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@inject UserSession Session
+
+<PageTitle>הארון שלי | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.UserRole">
+    <div class="container-xl">
+
+        @* ===== פתיחה ===== *@
+        <Win Title="הארון שלי" TitleEn="my_closet.exe" CssClass="mb-3" BodyClass="p-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <p class="kicker mb-1">♥ אזור אישי ♥</p>
+                    <h1 class="h2 mb-2">היי <span class="hl" dir="ltr">@Session.Username</span>, מה לובשים היום?</h1>
+                    <p class="mb-0">הכל מסודר ומחכה לך. בחרי לוק, תוסיפי פריט או תמצאי השראה 💅</p>
+                </div>
+                <div class="col-md-4 d-flex flex-wrap gap-2 justify-content-md-end">
+                    <a href="/my-closet/add" class="btn btn-primary">+ פריט חדש</a>
+                    <a href="/new-look" class="btn btn-outline-primary">+ לוק חדש</a>
+                    <a href="/my-closet/advice" class="btn btn-outline-primary">🙋‍♀️ מבקשים ייעוץ</a>
+                </div>
+            </div>
+        </Win>
+
+        @* ===== מספרים ===== *@
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><StatTile Icon="♥" Number="42" Label="פריטים בארון" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="✿" Number="9" Label="לוקים שמורים" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="★" Number="17" Label="תמונות השראה" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="☀" Number="קיץ" Label="העונה עכשיו" /></div>
+        </div>
+
+        <div class="row g-3">
+
+            @* ===== עמודה צדדית: הלוק של היום ופעולות מהירות ===== *@
+            <aside class="col-lg-3">
+                <Win Title="הלוק של היום" ShowButtons="false" CssClass="mb-3" BodyClass="p-2">
+                    <img src="@Assets["images/look-polka-dot.jpg"]" alt="לוח לוק: חולצה ורודה עם נקודות, חצאית מלמלה ונעלי בלט" class="img-fluid w-100" />
+                </Win>
+
+                <nav class="side-menu d-flex flex-column gap-2" aria-label="פעולות מהירות">
+                    <a href="/my-closet" class="side-btn active">♥ הארון שלי</a>
+                    <a href="/my-closet/add" class="side-btn">+ הוספת פריט</a>
+                    <a href="/new-look" class="side-btn">★ פרסום לוק</a>
+                    <a href="/my-closet/advice" class="side-btn">✉ ייעוץ סטיילינג</a>
+                    <a href="#looks" class="side-btn">✿ הלוקים שלי <span class="side-count">9</span></a>
+                    <a href="#inspo" class="side-btn">★ השראה</a>
+                    <a href="/profile" class="side-btn">☺ הפרופיל שלי</a>
+                </nav>
+            </aside>
+
+            @* ===== העמודה הראשית ===== *@
+            <div class="col-lg-9">
+
+                @* ===== הפריטים בארון ===== *@
+                <Win Title="הפריטים שלי" TitleEn="my_items" CssClass="mb-3">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="pill pill-on">הכל</span>
+                        <span class="pill">חולצות</span>
+                        <span class="pill">חצאיות</span>
+                        <span class="pill">נעליים</span>
+                        <span class="pill">אקססוריז</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-striped-cami.jpg" Alt="גופייה ורודה עם פסים"
+                                      Path="my/striped-cami" Text="פסים ורודים = קיץ ☀" Meta="4.8 · קיץ" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-polka-bag.jpg" Alt="תיק ורוד עם נקודות"
+                                      Path="my/polka-bag" Text="הולך עם הכל, באמת" Meta="4.9 · כל השנה" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-white-dress.jpg" Alt="שמלה לבנה על קולב"
+                                      Path="my/white-dress" Text="לבנה. פשוטה. מושלמת." Meta="4.7 · אביב" />
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <ItemCard Image="images/item-shoe-closet.jpg" Alt="ארון נעליים ורוד"
+                                      Path="my/shoe-shelf" Text="המדף הכי שווה בבית" Meta="5.0 · כל השנה" />
+                        </div>
+                    </div>
+                </Win>
+
+                <div class="row g-3">
+                    @* ===== הלוקים השמורים ===== *@
+                    <div class="col-md-7">
+                        <Win Title="הלוקים שלי" TitleEn="outfits.txt" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
+                            <ol id="looks" class="list-rows list-unstyled mb-0">
+                                <li><span class="step-num">1</span><div><strong>יום כיף בים</strong><div class="item-meta">גופיית פסים · תיק נקודות · <span class="star">★★★★★</span></div></div></li>
+                                <li><span class="step-num">2</span><div><strong>דייט ראשון</strong><div class="item-meta">שמלה לבנה · נעלי בלט · <span class="star">★★★★</span></div></div></li>
+                                <li><span class="step-num">3</span><div><strong>יום שישי בעיר</strong><div class="item-meta">ג'ינס · מגפיים · <span class="star">★★★★</span></div></div></li>
+                            </ol>
+                        </Win>
+                    </div>
+
+                    @* ===== השראה מלוקים שמשתמשות אחרות פרסמו ===== *@
+                    <div class="col-md-5">
+                        <Win Title="השראה בשבילך" TitleEn="inspo" ShowButtons="false" CssClass="h-100">
+                            <div id="inspo" class="pin-board pin-board-2">
+                                <figure class="pin">
+                                    <img src="@Assets["images/pin-summer-looks.jpg"]" alt="שלושה לוקים של קיץ" />
+                                    <figcaption><strong>3 לוקים לקיץ ☀</strong></figcaption>
+                                </figure>
+                                <figure class="pin">
+                                    <img src="@Assets["images/pin-accessories.jpg"]" alt="אקססוריז ורודים" />
+                                    <figcaption><strong>אקססוריז שעושים לוק</strong></figcaption>
+                                </figure>
+                            </div>
+                        </Win>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</RoleGuard>

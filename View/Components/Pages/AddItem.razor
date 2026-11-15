@@ -1,0 +1,59 @@
+@page "/my-closet/add"
+@* נוסף בשלב 9. דף הוספת פריט לארון, למשתמשת רגילה (תפקיד User).
+   שלב עיצובי: הטופס עוד לא שומר כלום. את השמירה נכתוב בשלב הבא. *@
+
+<PageTitle>פריט חדש | MySmartWardrobe</PageTitle>
+
+<RoleGuard Roles="@UserSession.UserRole">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <a href="/my-closet" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לארון</a>
+
+                <Win Title="פריט חדש" TitleEn="add_item.exe" BodyClass="p-4 p-md-5">
+                    <h1 class="h2 mb-4">עוד משהו יפה לארון ✨</h1>
+
+                    <div class="row g-4">
+                        @* ===== תמונה ===== *@
+                        <div class="col-md-5">
+                            <div class="upload-box">
+                                <span class="big-icon" aria-hidden="true">📷</span>
+                                <p class="fw-bold mb-1">גוררים לכאן תמונה</p>
+                                <p class="small mb-3">או בוחרים מהמחשב (JPG / PNG)</p>
+                                <button type="button" class="btn btn-outline-primary btn-sm">בחירת תמונה</button>
+                            </div>
+                        </div>
+
+                        @* ===== פרטי הפריט ===== *@
+                        <div class="col-md-7">
+                            <div class="mb-3">
+                                <label for="item-category" class="form-label">קטגוריה</label>
+                                <select id="item-category" class="form-select form-select-lg">
+                                    <option>חולצות</option>
+                                    <option>חצאיות</option>
+                                    <option>מכנסיים</option>
+                                    <option>שמלות</option>
+                                    <option>נעליים</option>
+                                    <option>אקססוריז</option>
+                                </select>
+                            </div>
+
+                            <Field Id="item-color" Label="צבע" Placeholder="למשל ורוד בייבי" />
+
+                            <p class="form-label mb-2">עונה</p>
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <span class="pill pill-on">☀ קיץ</span>
+                                <span class="pill">❀ אביב</span>
+                                <span class="pill">🍂 סתיו</span>
+                                <span class="pill">❄ חורף</span>
+                                <span class="pill">כל השנה</span>
+                            </div>
+
+                            <button type="button" class="btn btn-primary btn-lg w-100">♥ שומרים בארון</button>
+                        </div>
+                    </div>
+                </Win>
+            </div>
+        </div>
+    </div>
+</RoleGuard>

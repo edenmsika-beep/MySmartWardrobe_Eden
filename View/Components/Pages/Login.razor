@@ -1,5 +1,10 @@
 @page "/login"
-@rendermode InteractiveServer
+@* גרסה 6: השורה @rendermode הוסרה מכאן, כי מעכשיו כל האתר רץ על חיבור אחד (נקבע ב-App.razor) *@
+@using System.Net
+@using Model
+@inject HttpClient Http
+@inject UserSession Session
+@inject NavigationManager Navigation
 
 <PageTitle>כניסה | MySmartWardrobe</PageTitle>
 
@@ -18,28 +23,33 @@
                         <img src="@Assets["images/item-shoe-closet.jpg"]" alt="ארון נעליים ורוד" class="auth-img d-block mx-auto mb-3" />
                         <h1 class="h2 mb-4 text-center">התגעגענו ♥</h1>
 
-                        @if (done)
+                        @* הודעת שגיאה כללית (פרטים שגויים, שרת לא זמין) *@
+                        @if (errorMessage != null)
                         {
-                            <div class="win-msg text-center">
-                                <p class="mb-2">♥ היי <strong>@username</strong>, איזה כיף לראות אותך!</p>
-                                <a href="/" class="btn btn-primary">לדף הבית</a>
-                            </div>
+                            <div class="alert alert-danger" role="alert">@errorMessage</div>
                         }
-                        else
-                        {
-                            <form @onsubmit="LogIn">
-                                <Field Id="login-username" Label="שם משתמש"
-                                       @bind-Value="username" Error="@usernameError" />
-                                <Field Id="login-password" Label="סיסמה" Type="password" Dir="ltr"
-                                       @bind-Value="password" Error="@passwordError" />
 
-                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">♥ כניסה</button>
-                            </form>
+                        <form @onsubmit="LoginAsync">
+                            <Field Id="login-username" Label="שם משתמש"
+                                   @bind-Value="username" Error="@usernameError" />
+                            <Field Id="login-password" Label="סיסמה" Type="password" Dir="ltr"
+                                   @bind-Value="password" Error="@passwordError" />
 
-                            <p class="text-center small mt-4 mb-0">
-                                פעם ראשונה פה? <a href="/register" class="fw-semibold">הרשמה</a>
-                            </p>
-                        }
+                            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2" disabled="@isBusy">
+                                @if (isBusy)
+                                {
+                                    <span>בודקים...</span>
+                                }
+                                else
+                                {
+                                    <span>♥ כניסה</span>
+                                }
+                            </button>
+                        </form>
+
+                        <p class="text-center small mt-4 mb-0">
+                            פעם ראשונה פה? <a href="/register" class="fw-semibold">הרשמה</a>
+                        </p>
                     </div>
                 </div>
             </div>
@@ -56,16 +66,76 @@
     private string usernameError = "";
     private string passwordError = "";
 
-    // true אחרי כניסה מוצלחת
-    private bool done = false;
+    // גרסה 6: הודעת שגיאה כללית (null = אין שגיאה)
+    private string? errorMessage = null;
 
-    private void LogIn()
+    // גרסה 6: true בזמן שהבקשה בדרך - הכפתור מושבת
+    private bool isBusy = false;
+
+    // גרסה 6: כניסה מול ה-API.
+    // (במקום ההודעה "איזה כיף לראות אותך" של גרסה 4 - עכשיו עוברים לדף של המשתמש)
+    private async Task LoginAsync()
     {
-        usernameError = username.Trim() == "" ? "שכחת את שם המשתמש" : "";
-        passwordError = password == "" ? "שכחת את הסיסמה" : "";
+        errorMessage = null;
 
-        // אין שגיאות -> מציגים הודעת ברוכים הבאים
-        // (בגרסה הבאה כאן בודקים את המשתמש מול ה-API)
-        done = usernameError == "" && passwordError == "";
+        // בדיקות קלט, לפני שפונים לשרת
+        usernameError = "";
+        passwordError = "";
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            usernameError = "שכחת את שם המשתמש";
+        }
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            passwordError = "שכחת את הסיסמה";
+        }
+        if (usernameError != "" || passwordError != "")
+        {
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            // שולחים לבקר את השם והסיסמה.
+            // במחלקה User שלנו הסיסמה נשלחת בשדה PasswordHash. הגיבוב עצמו נעשה רק בשרת
+            User credentials = new User { Username = username.Trim(), PasswordHash = password };
+            HttpResponseMessage response = await Http.PostAsJsonAsync("api/users/login", credentials);
+
+            // 401: השם או הסיסמה שגויים
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                errorMessage = "שם המשתמש או הסיסמה שגויים";
+                return;
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = "הכניסה נכשלה. נסו שוב";
+                return;
+            }
+
+            // הבקר החזיר את המשתמש עם התפקיד שלו
+            User? user = await response.Content.ReadFromJsonAsync<User>();
+            if (user == null)
+            {
+                errorMessage = "הכניסה נכשלה. נסו שוב";
+                return;
+            }
+
+            // שומרים בשירות. מכאן כל הדפים יודעים מי מחובר
+            Session.Login(user);
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע. נסו שוב בעוד רגע";
+            return;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+
+        // שלב 8: כל תפקיד עובר לדף הראשי שלו
+        Navigation.NavigateTo(Session.GetHomePage());
     }
 }

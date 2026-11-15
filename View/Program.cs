@@ -13,6 +13,10 @@ string apiBaseUrl = builder.Configuration["ApiBaseUrl"]
 // רישום HttpClient שכבר מכיר את כתובת ה-API
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(apiBaseUrl) });
 
+// גרסה 6: השירות שזוכר את המשתמש המחובר.
+// AddScoped = עצם אחד לכל לשונית. לא Singleton, אחרת כל הגולשים יראו את אותו משתמש
+builder.Services.AddScoped<View.Services.UserSession>();
+
 
 var app = builder.Build();
 
