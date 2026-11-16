@@ -16,7 +16,7 @@ builder.Services.AddSingleton(
 var app = builder.Build();
 
 // שליפת מחרוזת החיבור מ-appsettings.json / User Secrets
-// והפעלת אתחול בסיס הנתונים של PawPals
+// והפעלת אתחול בסיס הנתונים של MySmartWardrobe
 string serverConnectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
