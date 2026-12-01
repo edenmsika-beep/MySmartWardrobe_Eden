@@ -86,6 +86,16 @@ Content-Type: application/json
 
 ###
 
+# הפיכת משתמש 3 ללא פעיל
+PUT {{API_HostAddress}}/api/users/3/active?isActive=false
+
+###
+
+# החזרת משתמש 3 לפעיל
+PUT {{API_HostAddress}}/api/users/3/active?isActive=true
+
+###
+
 # התחברות עם סיסמה שגויה (מחזיר 401)
 POST {{API_HostAddress}}/api/users/login
 Content-Type: application/json

@@ -81,7 +81,8 @@ namespace DAL
         // בדיקת התחברות (בודק גם שהמשתמש פעיל)
         public async Task<User?> CheckLoginAsync(string username, string password)
         {
-            string sql = SelectUserSql + " WHERE u.Username = @Username AND u.IsActive = TRUE;";
+            // התנאי על IsActive עבר מהשאילתה לבדיקה בקוד כדי שיהיה אפשר להדפיס הודעה נפרדת למשתמש לא פעיל
+            string sql = SelectUserSql + " WHERE u.Username = @Username;";
 
             using var connection = new MySqlConnection(connectionString);
             await connection.OpenAsync();
@@ -98,6 +99,13 @@ namespace DAL
             }
 
             User user = ReadUser(reader);
+
+            // משתמש שהמנהלת הפכה ללא פעיל לא יכול להיכנס גם אם הסיסמה נכונה
+            if (!user.IsActive)
+            {
+                Console.WriteLine($"[Login] Failed, user is not active: {username}");
+                return null;
+            }
 
             // בדיקה מול הגיבוב השמור עם Verify
             // Verify שולפת את המלח מהגיבוב מגבבת איתו את הסיסמה שהוקלדה ומשווה
@@ -207,6 +215,31 @@ namespace DAL
             else
             {
                 Console.WriteLine($"[Users] Role change failed: user {userId} or role {roleName} not found");
+            }
+            return updated;
+        }
+
+        // הפיכת משתמש לפעיל או ללא פעיל
+        // משתמשים לא נמחקים יש להם נתונים בטבלאות אחרות אז רק משביתים אותם
+        public async Task<bool> SetUserActiveAsync(int userId, bool isActive)
+        {
+            string sql = "UPDATE Users SET IsActive = @IsActive WHERE UserId = @UserId;";
+
+            using var connection = new MySqlConnection(connectionString);
+            await connection.OpenAsync();
+
+            using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@IsActive", isActive);
+            command.Parameters.AddWithValue("@UserId", userId);
+
+            bool updated = await command.ExecuteNonQueryAsync() > 0;
+            if (updated)
+            {
+                Console.WriteLine($"[Users] User {userId} active = {isActive}");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Active change failed: no user with id {userId}");
             }
             return updated;
         }

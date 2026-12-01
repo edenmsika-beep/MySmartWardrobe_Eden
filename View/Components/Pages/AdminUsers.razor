@@ -1,5 +1,8 @@
 @page "/admin/users"
-@* ניהול משתמשים רק למנהלת הרשימה לדוגמה *@
+@* ניהול משתמשים רק למנהלת חיפוש עשרה בכל עמוד שינוי תפקיד והפיכה לפעיל או לא פעיל *@
+@using Model
+@inject HttpClient Http
+@inject UserSession Session
 
 <PageTitle>ניהול משתמשים | MySmartWardrobe</PageTitle>
 
@@ -10,67 +13,355 @@
         <Win Title="ניהול משתמשים" TitleEn="users.db" BodyClass="p-3 p-md-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h1 class="h3 mb-0">כל המשתמשים ☺</h1>
-                <input type="search" class="form-control search-box" placeholder="חיפוש לפי שם או אימייל" aria-label="חיפוש משתמש" />
+                @* oninput מעדכן את החיפוש בכל אות ו-after מחזיר לעמוד הראשון *@
+                <input type="search" class="form-control search-box" placeholder="חיפוש לפי שם משתמש או אימייל" aria-label="חיפוש משתמש"
+                       @bind="searchText" @bind:event="oninput" @bind:after="OnSearchChanged" />
             </div>
 
+            @* כמה משתמשים יש בכל תפקיד *@
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <span class="pill pill-on">הכל (11)</span>
-                <span class="pill">מנהלות (2)</span>
-                <span class="pill">משתמשות (8)</span>
-                <span class="pill">יועצות (1)</span>
+                <span class="pill pill-on">הכל @users.Count</span>
+                <span class="pill">מנהלות @CountRole(UserSession.AdminRole)</span>
+                <span class="pill">משתמשות @CountRole(UserSession.UserRole)</span>
+                <span class="pill">יועצות @CountRole(UserSession.ConsultantRole)</span>
             </div>
 
-            @* בטלפון הטבלה נגללת הצידה בתוך החלון *@
-            <div class="table-responsive">
-                <table class="table ms-table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col">שם משתמש</th>
-                            <th scope="col">אימייל</th>
-                            <th scope="col">תפקיד</th>
-                            <th scope="col">מצב</th>
-                            <th scope="col">פעולות</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td dir="ltr" class="text-end fw-bold">admin1</td>
-                            <td dir="ltr" class="text-end">admin1@@smartwardrobe.com</td>
-                            <td><span class="role-badge role-admin">מנהלת</span></td>
-                            <td><span class="state-on">● פעיל</span></td>
-                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
-                        </tr>
-                        <tr>
-                            <td dir="ltr" class="text-end fw-bold">consultant1</td>
-                            <td dir="ltr" class="text-end">consultant1@@smartwardrobe.com</td>
-                            <td><span class="role-badge role-consultant">יועצת</span></td>
-                            <td><span class="state-on">● פעיל</span></td>
-                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
-                        </tr>
-                        <tr>
-                            <td dir="ltr" class="text-end fw-bold">dana_c</td>
-                            <td dir="ltr" class="text-end">dana@@example.com</td>
-                            <td><span class="role-badge">משתמשת</span></td>
-                            <td><span class="state-on">● פעיל</span></td>
-                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
-                        </tr>
-                        <tr>
-                            <td dir="ltr" class="text-end fw-bold">noa_m</td>
-                            <td dir="ltr" class="text-end">noa@@example.com</td>
-                            <td><span class="role-badge">משתמשת</span></td>
-                            <td><span class="state-on">● פעיל</span></td>
-                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
-                        </tr>
-                        <tr>
-                            <td dir="ltr" class="text-end fw-bold">ron_b</td>
-                            <td dir="ltr" class="text-end">ron@@example.com</td>
-                            <td><span class="role-badge">משתמשת</span></td>
-                            <td><span class="state-off">○ חסום</span></td>
-                            <td><button type="button" class="btn btn-outline-primary btn-sm">שינוי תפקיד</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            @if (errorMessage != null)
+            {
+                <div class="alert alert-danger" role="alert">@errorMessage</div>
+            }
+
+            @if (isLoading)
+            {
+                <p class="mb-0">טוענים את המשתמשים...</p>
+            }
+            else
+            {
+                List<User> filteredUsers = GetFilteredUsers();
+                List<User> pageUsers = GetPageUsers(filteredUsers);
+                int pageCount = GetPageCount(filteredUsers);
+
+                if (filteredUsers.Count == 0)
+                {
+                    <p class="mb-0">לא נמצאו משתמשים</p>
+                }
+                else
+                {
+                    @* בטלפון הטבלה נגללת הצידה בתוך החלון *@
+                    <div class="table-responsive">
+                        <table class="table ms-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">שם משתמש</th>
+                                    <th scope="col">אימייל</th>
+                                    <th scope="col">תפקיד</th>
+                                    <th scope="col">מצב</th>
+                                    <th scope="col">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (User user in pageUsers)
+                                {
+                                    <tr>
+                                        <td dir="ltr" class="text-end fw-bold">@user.Username</td>
+                                        <td dir="ltr" class="text-end">@user.Email</td>
+                                        <td><span class="role-badge @GetRoleBadgeClass(user.RoleName)">@GetRoleText(user.RoleName)</span></td>
+                                        <td>
+                                            @if (user.IsActive)
+                                            {
+                                                <span class="state-on">● פעיל</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="state-off">○ לא פעיל</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @* המנהלת לא משנה את עצמה כדי שלא תישאר בלי הרשאה *@
+                                            @if (user.Id == Session.UserId)
+                                            {
+                                                <span class="text-secondary">זו את</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <button type="button" class="btn btn-outline-primary btn-sm" disabled="@isBusy"
+                                                            @onclick="() => ChangeRoleAsync(user)">
+                                                        @GetRoleButtonText(user.RoleName)
+                                                    </button>
+                                                    @if (user.IsActive)
+                                                    {
+                                                        <button type="button" class="btn btn-outline-primary btn-sm" disabled="@isBusy"
+                                                                @onclick="() => SetActiveAsync(user, false)">
+                                                            הפוך ללא פעיל
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-primary btn-sm" disabled="@isBusy"
+                                                                @onclick="() => SetActiveAsync(user, true)">
+                                                            הפוך לפעיל
+                                                        </button>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @* מעבר בין עמודים *@
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-primary btn-sm" disabled="@(currentPage == 1)" @onclick="PreviousPage">→ הקודם</button>
+                        <span class="fw-bold">עמוד @currentPage מתוך @pageCount</span>
+                        <button type="button" class="btn btn-outline-primary btn-sm" disabled="@(currentPage >= pageCount)" @onclick="NextPage">הבא ←</button>
+                    </div>
+                }
+            }
         </Win>
     </div>
 </RoleGuard>
+
+@code {
+    // כמה משתמשים מוצגים בכל עמוד
+    private const int PageSize = 10;
+
+    // כל המשתמשים נטענים פעם אחת והחיפוש והעמודים נעשים על הרשימה הזו
+    private List<User> users = new List<User>();
+
+    private string searchText = "";
+    private int currentPage = 1;
+    private bool isLoading = true;
+    private bool isBusy = false;
+    private string? errorMessage = null;
+
+    // טעינת כל המשתמשים מה-API
+    protected override async Task OnInitializedAsync()
+    {
+        // רק מנהלת טוענת את הרשימה מי שאין לה הרשאה מועברת על ידי RoleGuard
+        if (Session.RoleName != UserSession.AdminRole)
+        {
+            return;
+        }
+
+        try
+        {
+            List<User>? result = await Http.GetFromJsonAsync<List<User>>("api/users");
+            if (result != null)
+            {
+                users = result;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // אחרי כל שינוי בחיפוש חוזרים לעמוד הראשון כי ייתכן שיש עכשיו פחות עמודים
+    private void OnSearchChanged()
+    {
+        currentPage = 1;
+    }
+
+    // סינון לפי שם משתמש או אימייל בלי הבדל בין אותיות גדולות לקטנות
+    private List<User> GetFilteredUsers()
+    {
+        string text = searchText.Trim();
+        if (text == string.Empty)
+        {
+            return users;
+        }
+
+        List<User> result = new List<User>();
+        foreach (User user in users)
+        {
+            bool inUsername = user.Username.Contains(text, StringComparison.OrdinalIgnoreCase);
+            bool inEmail = user.Email.Contains(text, StringComparison.OrdinalIgnoreCase);
+            if (inUsername || inEmail)
+            {
+                result.Add(user);
+            }
+        }
+        return result;
+    }
+
+    // המשתמשים של העמוד הנוכחי בעמוד 1 מקום 0 עד 9 בעמוד 2 מקום 10 עד 19
+    private List<User> GetPageUsers(List<User> list)
+    {
+        List<User> result = new List<User>();
+        int start = (currentPage - 1) * PageSize;
+        int end = start + PageSize;
+        if (end > list.Count)
+        {
+            end = list.Count;
+        }
+        for (int i = start; i < end; i++)
+        {
+            result.Add(list[i]);
+        }
+        return result;
+    }
+
+    // מספר העמודים חילוק בעשר ושארית מוסיפה עוד עמוד
+    private int GetPageCount(List<User> list)
+    {
+        int count = list.Count / PageSize;
+        if (list.Count % PageSize > 0)
+        {
+            count++;
+        }
+        if (count == 0)
+        {
+            count = 1;
+        }
+        return count;
+    }
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < GetPageCount(GetFilteredUsers()))
+        {
+            currentPage++;
+        }
+    }
+
+    // כמה משתמשים יש בתפקיד מסוים
+    private int CountRole(string roleName)
+    {
+        int count = 0;
+        foreach (User user in users)
+        {
+            if (user.RoleName == roleName)
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // הכפתור תמיד מעביר לתפקיד הבא משתמשת ליועצת יועצת למנהלת ומנהלת ליועצת
+    private string GetNextRole(string roleName)
+    {
+        if (roleName == UserSession.UserRole)
+        {
+            return UserSession.ConsultantRole;
+        }
+        if (roleName == UserSession.ConsultantRole)
+        {
+            return UserSession.AdminRole;
+        }
+        return UserSession.ConsultantRole;
+    }
+
+    private string GetRoleButtonText(string roleName)
+    {
+        if (GetNextRole(roleName) == UserSession.AdminRole)
+        {
+            return "הפוך למנהלת";
+        }
+        return "הפוך ליועצת";
+    }
+
+    // שם התפקיד בעברית
+    private string GetRoleText(string roleName)
+    {
+        if (roleName == UserSession.AdminRole)
+        {
+            return "מנהלת";
+        }
+        if (roleName == UserSession.ConsultantRole)
+        {
+            return "יועצת";
+        }
+        return "משתמשת";
+    }
+
+    // צבע התגית לפי התפקיד מהמחלקות שכבר יש ב-site.css
+    private string GetRoleBadgeClass(string roleName)
+    {
+        if (roleName == UserSession.AdminRole)
+        {
+            return "role-admin";
+        }
+        if (roleName == UserSession.ConsultantRole)
+        {
+            return "role-consultant";
+        }
+        return "";
+    }
+
+    // שינוי תפקיד רק אם ה-API הצליח מעדכנים גם את הטבלה שעל המסך
+    private async Task ChangeRoleAsync(User user)
+    {
+        errorMessage = null;
+        string nextRole = GetNextRole(user.RoleName);
+        isBusy = true;
+        try
+        {
+            HttpResponseMessage response = await Http.PutAsync($"api/users/{user.Id}/role?roleName={nextRole}", null);
+            if (response.IsSuccessStatusCode)
+            {
+                user.RoleName = nextRole;
+            }
+            else
+            {
+                errorMessage = "שינוי התפקיד נכשל נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    // הפיכה לפעיל או ללא פעיל
+    private async Task SetActiveAsync(User user, bool isActive)
+    {
+        errorMessage = null;
+        isBusy = true;
+        try
+        {
+            string value = "false";
+            if (isActive)
+            {
+                value = "true";
+            }
+            HttpResponseMessage response = await Http.PutAsync($"api/users/{user.Id}/active?isActive={value}", null);
+            if (response.IsSuccessStatusCode)
+            {
+                user.IsActive = isActive;
+            }
+            else
+            {
+                errorMessage = "שינוי המצב נכשל נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}
