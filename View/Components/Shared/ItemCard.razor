@@ -1,7 +1,4 @@
-@* נוסף בשלב 9. רכיב משותף: כרטיס של פריט לבוש או לוק, באותו עיצוב כמו הארון בדף הבית.
-   משמש בדף של המשתמשת ובדף "בונים לוק" של היועצת. דוגמה:
-   <ItemCard Image="images/item-polka-bag.jpg" Alt="תיק ורוד" Path="my/polka-bag"
-             Text="הולך עם הכל" Meta="4.9 · כל השנה" /> *@
+@* רכיב משותף כרטיס של פריט *@
 
 <div class="item-card h-100">
     <div class="item-head" dir="ltr"><span>@Path</span><span class="dots">···</span></div>
@@ -15,13 +12,13 @@
 </div>
 
 @code {
-    // נתיב התמונה בתוך wwwroot, למשל images/item-white-dress.jpg
+    // נתיב התמונה בתוך wwwroot למשל images/item-white-dress
     [Parameter] public string Image { get; set; } = "";
 
-    // תיאור התמונה (לנגישות)
+    // תיאור התמונה
     [Parameter] public string Alt { get; set; } = "";
 
-    // ה"נתיב" הקטן בראש הכרטיס, בסגנון מחשב
+    // הנתיב הקטן בראש הכרטיס בסגנון מחשב
     [Parameter] public string Path { get; set; } = "";
 
     // טקסט קצר על הפריט

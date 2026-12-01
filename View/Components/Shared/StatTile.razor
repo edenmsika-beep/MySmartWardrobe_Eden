@@ -1,6 +1,4 @@
-@* נוסף בשלב 9. רכיב משותף: אריח של מספר אחד (למשל "42 פריטים").
-   משמש בדפים הראשיים של כל התפקידים. דוגמה:
-   <StatTile Icon="♥" Number="42" Label="פריטים בארון" /> *@
+@* רכיב משותף אריח עם מספר *@
 
 <div class="stat-tile h-100">
     <span class="stat-icon" aria-hidden="true">@Icon</span>
@@ -12,7 +10,7 @@
     // סמל קטן מעל המספר
     [Parameter] public string Icon { get; set; } = "♥";
 
-    // המספר שמוצג (כרגע נתון קבוע לדוגמה)
+    // המספר שמוצג
     [Parameter] public string Number { get; set; } = "0";
 
     // מה המספר סופר

@@ -1,7 +1,5 @@
 @page "/admin"
-@* נוסף בשלב 8, עוצב בשלב 9.
-   הדף הראשי של המנהלת (תפקיד Admin): תמונת מצב של האתר וגישה לכל אפשרויות הניהול.
-   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@* דף הבית של המנהלת הנתונים לדוגמה *@
 @inject UserSession Session
 
 <PageTitle>ניהול | MySmartWardrobe</PageTitle>
@@ -9,7 +7,7 @@
 <RoleGuard Roles="@UserSession.AdminRole">
     <div class="container-xl">
 
-        @* ===== פתיחה ===== *@
+        @* פתיחה *@
         <Win Title="לוח ניהול" TitleEn="control_panel.exe" CssClass="mb-3" BodyClass="p-4">
             <div class="row align-items-center g-3">
                 <div class="col-md-8">
@@ -23,7 +21,7 @@
             </div>
         </Win>
 
-        @* ===== תמונת מצב ===== *@
+        @* תמונת מצב *@
         <div class="row g-3 mb-3">
             <div class="col-6 col-md-3"><StatTile Icon="☺" Number="11" Label="משתמשים רשומים" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="♥" Number="356" Label="פריטים בארונות" /></div>
@@ -32,7 +30,7 @@
         </div>
 
         <div class="row g-3">
-            @* ===== כלי ניהול ===== *@
+            @* כלי ניהול *@
             <aside class="col-lg-3">
                 <nav class="side-menu d-flex flex-column gap-2" aria-label="כלי ניהול">
                     <a href="/admin" class="side-btn active">⌂ לוח ניהול</a>
@@ -46,7 +44,7 @@
 
             <div class="col-lg-9">
                 <div class="row g-3">
-                    @* ===== משתמשים לפי תפקיד ===== *@
+                    @* משתמשים לפי תפקיד *@
                     <div class="col-md-5">
                         <Win Title="לפי תפקיד" TitleEn="roles.dat" ShowButtons="false" CssClass="h-100">
                             <div id="roles">
@@ -75,7 +73,7 @@
                         </Win>
                     </div>
 
-                    @* ===== נרשמו לאחרונה ===== *@
+                    @* נרשמו לאחרונה *@
                     <div class="col-md-7">
                         <Win Title="נרשמו לאחרונה" TitleEn="latest.log" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
                             <ol id="latest" class="list-rows list-unstyled mb-0">

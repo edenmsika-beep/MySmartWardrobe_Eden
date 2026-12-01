@@ -28,13 +28,15 @@ namespace DAL
                 FROM Roles
                 WHERE RoleName = @RoleName;";
 
+            // using החיבור נסגר לבד בסוף הפעולה
             using var connection = new MySqlConnection(connectionString);
             await connection.OpenAsync();
 
             using var command = new MySqlCommand(sql, connection);
+            // ערכים נכנסים רק דרך פרמטרים ולא בחיבור מחרוזות ככה אין SQL Injection
             command.Parameters.AddWithValue("@Username", user.Username);
             command.Parameters.AddWithValue("@Email", user.Email);
-            // גרסה 7: שומרים רק את הגיבוב של הסיסמה, לא את הסיסמה עצמה
+            // שומרים רק גיבוב של הסיסמה BCrypt מוסיף מלח לבד
             command.Parameters.AddWithValue("@Password", BCrypt.Net.BCrypt.HashPassword(user.PasswordHash));
             command.Parameters.AddWithValue("@RoleName", roleName);
 
@@ -93,8 +95,8 @@ namespace DAL
 
             User user = ReadUser(reader);
 
-            // גרסה 7: בדיקה מול הגיבוב השמור (במקום השוואה עם ==).
-            // Verify שולפת את המלח מהגיבוב, מגבבת איתו את הסיסמה שהוקלדה ומשווה
+            // בדיקה מול הגיבוב השמור עם Verify
+            // Verify שולפת את המלח מהגיבוב מגבבת איתו את הסיסמה שהוקלדה ומשווה
             if (BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             {
                 return user;
@@ -197,7 +199,7 @@ namespace DAL
             await connection.OpenAsync();
 
             using var command = new MySqlCommand(sql, connection);
-            // גרסה 7: שומרים את הגיבוב של הסיסמה החדשה
+            // שומרים את הגיבוב של הסיסמה החדשה
             command.Parameters.AddWithValue("@Password", BCrypt.Net.BCrypt.HashPassword(newPassword));
             command.Parameters.AddWithValue("@UserId", userId);
 

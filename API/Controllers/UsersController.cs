@@ -27,7 +27,7 @@ namespace MySmartWardrobe.Controllers
         {
             List<User> users = await userDB.GetAllUsersAsync();
 
-            // גרסה 7: הגיבוב לא יוצא מה-API
+            // הגיבוב לא יוצא מה-API
             foreach (User user in users)
             {
                 user.PasswordHash = string.Empty;
@@ -46,7 +46,7 @@ namespace MySmartWardrobe.Controllers
                 return NotFound();
             }
 
-            // גרסה 7: הגיבוב לא יוצא מה-API
+            // הגיבוב לא יוצא מה-API
             user.PasswordHash = string.Empty;
             return Ok(user);
         }
@@ -95,7 +95,7 @@ namespace MySmartWardrobe.Controllers
                 return BadRequest(ex.Message);
             }
 
-            // גרסה 7: הסיסמה לא חוזרת בתשובה
+            // הסיסמה לא חוזרת בתשובה
             user.PasswordHash = string.Empty;
 
             // קוד 201: המשתמש נוצר. התשובה כוללת את המשתמש ואת הכתובת שבה אפשר לשלוף אותו
@@ -113,7 +113,7 @@ namespace MySmartWardrobe.Controllers
                 return Unauthorized();
             }
 
-            // גרסה 7: הגיבוב לא יוצא מה-API
+            // הגיבוב לא יוצא מה-API
             user.PasswordHash = string.Empty;
             return Ok(user);
         }

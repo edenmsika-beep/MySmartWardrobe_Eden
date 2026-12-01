@@ -5,6 +5,7 @@ using System.Text;
 
 namespace Model
 {
+    // יורש מ-BaseEntity ומקבל ממנה את Id
     public class User : BaseEntity
     {
         public string Username { get; set; } = string.Empty;
@@ -22,6 +23,7 @@ namespace Model
 
         public User() { }
 
+        // בנאי להרשמה
         public User(string username, string email, string passwordHash)
         {
             Username = username;
@@ -29,6 +31,7 @@ namespace Model
             PasswordHash = passwordHash;
         }
 
+        // בנאי מלא למשתמש שנשלף מבסיס הנתונים
         public User(
             int id,
             string username,
@@ -45,6 +48,7 @@ namespace Model
             IsActive = isActive;
         }
 
+        // דריסה של ToString
         public override string ToString() => $"{Username} ({RoleName})";
     }
 }

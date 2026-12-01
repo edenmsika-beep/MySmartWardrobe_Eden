@@ -10,6 +10,7 @@ string dbConnectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     + "Database=mysmartwardrobe;";
 
+// Singleton עצם אחד לכל השרת אפשר כי אין ב-UserDB מידע של משתמש מסוים
 builder.Services.AddSingleton(
     new DAL.UserDB(dbConnectionString)
 );

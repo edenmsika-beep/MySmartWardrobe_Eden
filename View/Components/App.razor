@@ -39,7 +39,7 @@
 
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
-    @* גרסה 6: כל האתר רץ על חיבור אחד לשרת, כדי שהמשתמש המחובר לא "יישכח" במעבר בין דפים *@
+    @* כל האתר רץ על חיבור אחד לשרת כדי שהמשתמש המחובר לא יישכח במעבר בין דפים *@
     <HeadOutlet @rendermode="pageRenderMode" />
 </head>
 
@@ -56,7 +56,7 @@
 </html>
 
 @code {
-    // גרסה 6: מצב התצוגה של כל האתר. prerender: false = הדף מוצג רק אחרי שהחיבור מוכן
+    // מצב התצוגה של כל האתר prerender false הדף מוצג רק אחרי שהחיבור מוכן
     private static readonly IComponentRenderMode pageRenderMode =
         new InteractiveServerRenderMode(prerender: false);
 }

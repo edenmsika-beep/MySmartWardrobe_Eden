@@ -1,8 +1,5 @@
 @page "/consultant"
-@* נוסף בשלב 8, עוצב בשלב 9.
-   הדף הראשי של יועצת סטיילינג (תפקיד Consultant): רשימת הבקשות של משתמשות שביקשו עזרה בבניית לוק.
-   היועצת בוחרת בקשה ובונה למשתמשת לוק מהבגדים שכבר יש לה בארון.
-   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@* דף הבית של היועצת בקשות הייעוץ הנתונים לדוגמה *@
 @inject UserSession Session
 
 <PageTitle>בקשות ייעוץ | MySmartWardrobe</PageTitle>
@@ -10,7 +7,7 @@
 <RoleGuard Roles="@UserSession.ConsultantRole">
     <div class="container-xl">
 
-        @* ===== פתיחה ===== *@
+        @* פתיחה *@
         <Win Title="בקשות ייעוץ" TitleEn="advice_inbox.exe" CssClass="mb-3" BodyClass="p-4">
             <div class="row align-items-center g-3">
                 <div class="col-md-8">
@@ -25,7 +22,7 @@
             </div>
         </Win>
 
-        @* ===== מספרים ===== *@
+        @* מספרים *@
         <div class="row g-3 mb-3">
             <div class="col-6 col-md-3"><StatTile Icon="✉" Number="5" Label="בקשות חדשות" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="✂" Number="2" Label="בעבודה" /></div>
@@ -34,7 +31,7 @@
         </div>
 
         <div class="row g-3">
-            @* ===== הבקשות ===== *@
+            @* הבקשות *@
             <div class="col-lg-8">
                 <Win Title="הבקשות שמחכות לך" TitleEn="requests.txt" CssClass="h-100" BodyClass="p-0">
                     <div class="d-flex flex-wrap gap-2 p-3 pb-0">
@@ -71,7 +68,7 @@
                 </Win>
             </div>
 
-            @* ===== תודות ממשתמשות ===== *@
+            @* תודות ממשתמשות *@
             <div class="col-lg-4">
                 <Win Title="מה אמרו עלייך" TitleEn="love.txt" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
                     <ul class="list-rows list-unstyled mb-0">

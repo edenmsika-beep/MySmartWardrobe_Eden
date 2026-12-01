@@ -1,5 +1,5 @@
 @page "/login"
-@* גרסה 6: השורה @rendermode הוסרה מכאן, כי מעכשיו כל האתר רץ על חיבור אחד (נקבע ב-App.razor) *@
+@* בלי rendermode כאן הוא נקבע בקובץ App לכל האתר *@
 @using System.Net
 @using Model
 @inject HttpClient Http
@@ -23,7 +23,7 @@
                         <img src="@Assets["images/item-shoe-closet.jpg"]" alt="ארון נעליים ורוד" class="auth-img d-block mx-auto mb-3" />
                         <h1 class="h2 mb-4 text-center">התגעגענו ♥</h1>
 
-                        @* הודעת שגיאה כללית (פרטים שגויים, שרת לא זמין) *@
+                        @* הודעת שגיאה כללית *@
                         @if (errorMessage != null)
                         {
                             <div class="alert alert-danger" role="alert">@errorMessage</div>
@@ -66,19 +66,18 @@
     private string usernameError = "";
     private string passwordError = "";
 
-    // גרסה 6: הודעת שגיאה כללית (null = אין שגיאה)
+    // הודעת שגיאה כללית null אם אין
     private string? errorMessage = null;
 
-    // גרסה 6: true בזמן שהבקשה בדרך - הכפתור מושבת
+    // true בזמן שהבקשה בדרך הכפתור מושבת
     private bool isBusy = false;
 
-    // גרסה 6: כניסה מול ה-API.
-    // (במקום ההודעה "איזה כיף לראות אותך" של גרסה 4 - עכשיו עוברים לדף של המשתמש)
+    // כניסה מול ה-API
     private async Task LoginAsync()
     {
         errorMessage = null;
 
-        // בדיקות קלט, לפני שפונים לשרת
+        // בדיקות קלט לפני שפונים לשרת
         usernameError = "";
         passwordError = "";
         if (string.IsNullOrWhiteSpace(username))
@@ -97,12 +96,12 @@
         isBusy = true;
         try
         {
-            // שולחים לבקר את השם והסיסמה.
-            // במחלקה User שלנו הסיסמה נשלחת בשדה PasswordHash. הגיבוב עצמו נעשה רק בשרת
+            // שולחים לבקר את השם והסיסמה
+            // במחלקה User שלנו הסיסמה נשלחת בשדה PasswordHash הגיבוב עצמו נעשה רק בשרת
             User credentials = new User { Username = username.Trim(), PasswordHash = password };
             HttpResponseMessage response = await Http.PostAsJsonAsync("api/users/login", credentials);
 
-            // 401: השם או הסיסמה שגויים
+            // 401 השם או הסיסמה שגויים
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
                 errorMessage = "שם המשתמש או הסיסמה שגויים";
@@ -122,7 +121,7 @@
                 return;
             }
 
-            // שומרים בשירות. מכאן כל הדפים יודעים מי מחובר
+            // שומרים בשירות מכאן כל הדפים יודעים מי מחובר
             Session.Login(user);
         }
         catch (HttpRequestException)
@@ -135,7 +134,7 @@
             isBusy = false;
         }
 
-        // שלב 8: כל תפקיד עובר לדף הראשי שלו
+        // כל תפקיד עובר לדף הראשי שלו
         Navigation.NavigateTo(Session.GetHomePage());
     }
 }

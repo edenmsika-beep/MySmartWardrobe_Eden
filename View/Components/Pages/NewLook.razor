@@ -1,7 +1,5 @@
 @page "/new-look"
-@* נוסף בשלב 9. דף פרסום לוק חדש ללוח ההשראה.
-   פתוח לכל המשתמשות המחוברות, בכל תפקיד: באתר שלנו כולן מפרסמות לוקים.
-   שלב עיצובי: הטופס עוד לא שומר כלום. את השמירה נכתוב בשלב הבא. *@
+@* פרסום לוק פתוח לכולן כרגע רק עיצוב *@
 @inject UserSession Session
 
 <PageTitle>לוק חדש | MySmartWardrobe</PageTitle>
@@ -16,7 +14,7 @@
                     <h1 class="h2 mb-4">משתפים השראה ★</h1>
 
                     <div class="row g-4">
-                        @* ===== תמונה ===== *@
+                        @* תמונה *@
                         <div class="col-md-5">
                             <div class="upload-box">
                                 <span class="big-icon" aria-hidden="true">🖼</span>
@@ -26,7 +24,7 @@
                             </div>
                         </div>
 
-                        @* ===== פרטי הלוק ===== *@
+                        @* פרטי הלוק *@
                         <div class="col-md-7">
                             <Field Id="look-title" Label="שם הלוק" Placeholder="למשל 3 לוקים לקיץ" />
 

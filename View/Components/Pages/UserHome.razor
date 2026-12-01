@@ -1,7 +1,5 @@
 @page "/my-closet"
-@* נוסף בשלב 8, עוצב בשלב 9.
-   הדף הראשי של משתמשת רגילה (תפקיד User): מה רואים מיד אחרי הכניסה ומה אפשר לעשות באתר.
-   שלב עיצובי: כל הנתונים כאן קבועים לדוגמה, אין פנייה לבסיס הנתונים. *@
+@* דף הבית של המשתמשת הארון שלה הנתונים לדוגמה *@
 @inject UserSession Session
 
 <PageTitle>הארון שלי | MySmartWardrobe</PageTitle>
@@ -9,7 +7,7 @@
 <RoleGuard Roles="@UserSession.UserRole">
     <div class="container-xl">
 
-        @* ===== פתיחה ===== *@
+        @* פתיחה *@
         <Win Title="הארון שלי" TitleEn="my_closet.exe" CssClass="mb-3" BodyClass="p-4">
             <div class="row align-items-center g-3">
                 <div class="col-md-8">
@@ -25,7 +23,7 @@
             </div>
         </Win>
 
-        @* ===== מספרים ===== *@
+        @* מספרים *@
         <div class="row g-3 mb-3">
             <div class="col-6 col-md-3"><StatTile Icon="♥" Number="42" Label="פריטים בארון" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="✿" Number="9" Label="לוקים שמורים" /></div>
@@ -35,7 +33,7 @@
 
         <div class="row g-3">
 
-            @* ===== עמודה צדדית: הלוק של היום ופעולות מהירות ===== *@
+            @* עמודה צדדית הלוק של היום ופעולות מהירות *@
             <aside class="col-lg-3">
                 <Win Title="הלוק של היום" ShowButtons="false" CssClass="mb-3" BodyClass="p-2">
                     <img src="@Assets["images/look-polka-dot.jpg"]" alt="לוח לוק: חולצה ורודה עם נקודות, חצאית מלמלה ונעלי בלט" class="img-fluid w-100" />
@@ -52,10 +50,10 @@
                 </nav>
             </aside>
 
-            @* ===== העמודה הראשית ===== *@
+            @* העמודה הראשית *@
             <div class="col-lg-9">
 
-                @* ===== הפריטים בארון ===== *@
+                @* הפריטים בארון *@
                 <Win Title="הפריטים שלי" TitleEn="my_items" CssClass="mb-3">
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span class="pill pill-on">הכל</span>
@@ -85,7 +83,7 @@
                 </Win>
 
                 <div class="row g-3">
-                    @* ===== הלוקים השמורים ===== *@
+                    @* הלוקים השמורים *@
                     <div class="col-md-7">
                         <Win Title="הלוקים שלי" TitleEn="outfits.txt" ShowButtons="false" CssClass="h-100" BodyClass="p-0">
                             <ol id="looks" class="list-rows list-unstyled mb-0">
@@ -96,7 +94,7 @@
                         </Win>
                     </div>
 
-                    @* ===== השראה מלוקים שמשתמשות אחרות פרסמו ===== *@
+                    @* השראה מלוקים שמשתמשות אחרות פרסמו *@
                     <div class="col-md-5">
                         <Win Title="השראה בשבילך" TitleEn="inspo" ShowButtons="false" CssClass="h-100">
                             <div id="inspo" class="pin-board pin-board-2">

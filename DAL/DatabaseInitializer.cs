@@ -57,7 +57,7 @@ namespace DAL
                     RoleName VARCHAR(50) NOT NULL
                 );",
 
-                // 2. Users
+                // 2. Users UserId מפתח ראשי RoleId מפתח זר לטבלת Roles
                 @"
                 CREATE TABLE IF NOT EXISTS Users
                 (
@@ -114,7 +114,7 @@ namespace DAL
                     CHECK (Rating BETWEEN 1 AND 5)
                 );",
 
-                // 6. OutfitItems
+                // 6. OutfitItems טבלת קישור רבים לרבים מפתח ראשי מורכב
                 @"
                 CREATE TABLE IF NOT EXISTS OutfitItems
                 (
@@ -174,7 +174,7 @@ namespace DAL
 
             if (count == 0)
             {
-                // שלב 8: נוסף תפקיד שלישי - Consultant (יועצת סטיילינג שבונה לוקים למשתמשות מהבגדים שלהן)
+                // תפקיד שלישי Consultant יועצת שבונה לוקים למשתמשות
                 string insertSql = @"
                     INSERT INTO Roles (RoleName)
                     VALUES (@admin), (@user), (@consultant);";
@@ -190,9 +190,9 @@ namespace DAL
             }
         }
 
-        // הכנסת שני מנהלים, שמונה משתמשים ויועצת אחת, רק אם טבלת המשתמשים ריקה.
-        // גרסה 7: השאילתה הקודמת כתבה את הסיסמאות כמו שהן בתוך ה-SQL.
-        // עכשיו כל משתמש נוסף בנפרד, עם גיבוב של הסיסמה, ולכן הקוד השתנה
+        // הכנסת שני מנהלים שמונה משתמשים ויועצת אחת רק אם טבלת המשתמשים ריקה
+        // השאילתה הקודמת כתבה את הסיסמאות כמו שהן בתוך ה-SQL
+        // עכשיו כל משתמש נוסף בנפרד עם גיבוב של הסיסמה ולכן הקוד השתנה
         private static async Task SeedUsersAsync(string connectionString)
         {
             var builder = new MySqlConnectionStringBuilder(connectionString);
@@ -213,7 +213,7 @@ namespace DAL
 
             if (count == 0)
             {
-                // משתמשי הדמו: שם משתמש, אימייל, סיסמה ושם התפקיד
+                // משתמשי הדמו שם משתמש אימייל סיסמה ושם התפקיד
                 string[,] demoUsers =
                 {
                     // מנהלים
@@ -230,7 +230,7 @@ namespace DAL
                     { "shira_l", "shira@example.com", "UserPass123!", "User" },
                     { "guy_p", "guy@example.com", "UserPass123!", "User" },
 
-                    // שלב 8: יועצת סטיילינג, כדי שיהיה משתמש לבדיקה בכל תפקיד
+                    // יועצת סטיילינג כדי שיהיה משתמש לבדיקה בכל תפקיד
                     { "consultant1", "consultant1@smartwardrobe.com", "ConsultantPass123!", "Consultant" }
                 };
 
@@ -245,7 +245,7 @@ namespace DAL
                     await using var insertCommand = new MySqlCommand(insertUserSql, connection);
                     insertCommand.Parameters.AddWithValue("@Username", demoUsers[i, 0]);
                     insertCommand.Parameters.AddWithValue("@Email", demoUsers[i, 1]);
-                    // גרסה 7: הסיסמה נשמרת מגובבת
+                    // הסיסמה נשמרת מגובבת
                     insertCommand.Parameters.AddWithValue("@Hash", BCrypt.Net.BCrypt.HashPassword(demoUsers[i, 2]));
                     insertCommand.Parameters.AddWithValue("@RoleName", demoUsers[i, 3]);
 

@@ -2,22 +2,17 @@ using Model;
 
 namespace View.Services
 {
-    /// <summary>
-    /// נוסף בגרסה 6.
-    /// השירות שזוכר את המשתמש המחובר (State Container).
-    /// נרשם ב-Program.cs עם AddScoped: עצם אחד לכל לשונית בדפדפן,
-    /// וכל הדפים באותה לשונית מקבלים את אותו עצם, ולכן כולם רואים את אותו משתמש.
-    /// השירות נמצא בתצוגה ולא ב-API, כי ה-API חסר מצב (Stateless) ולא זוכר אף גולש.
-    /// </summary>
+    // שומר את המשתמש המחובר לאורך הגלישה
+    // נמצא ב-View ולא ב-API כי ה-API הוא Stateless
     public class UserSession
     {
-        // נוסף בשלב 8: שמות התפקידים, בדיוק כמו בטבלת Roles.
-        // כתובים פעם אחת כאן, וכל הדפים משתמשים בהם
+        // שמות התפקידים בדיוק כמו בטבלת Roles
+        // כתובים פעם אחת כאן וכל הדפים משתמשים בהם
         public const string AdminRole = "Admin";
         public const string UserRole = "User";
         public const string ConsultantRole = "Consultant";
 
-        // פרטי המשתמש המחובר. קוראים מכל דף, משנים רק דרך הפעולות של המחלקה
+        // פרטי המשתמש המחובר כימוס קוראים מכל דף משנים רק דרך Login ו-Logout
         public int UserId { get; private set; }
         public string Username { get; private set; } = string.Empty;
         public string Email { get; private set; } = string.Empty;
@@ -27,10 +22,10 @@ namespace View.Services
         // מזהה של משתמש אמיתי תמיד גדול מ-0
         public bool IsLoggedIn => UserId > 0;
 
-        // אירוע שמודיע שהמשתמש המחובר השתנה
+        // אירוע שמודיע שהמשתמש המחובר השתנה הסרגל העליון נרשם אליו ומתעדכן
         public event Action? OnChange;
 
-        // שמירת המשתמש אחרי כניסה מוצלחת. את הסיסמה לא שומרים
+        // שמירת המשתמש אחרי כניסה מוצלחת את הסיסמה לא שומרים
         public void Login(User user)
         {
             UserId = user.Id;
@@ -44,7 +39,7 @@ namespace View.Services
             }
         }
 
-        // יציאה: מאפסים את כל הפרטים
+        // יציאה מאפסים את כל הפרטים
         public void Logout()
         {
             UserId = 0;
@@ -58,8 +53,8 @@ namespace View.Services
             }
         }
 
-        // נוסף בשלב 8: הכתובת של הדף הראשי של התפקיד של המשתמש המחובר.
-        // משמש את דף הכניסה (מעבר אחרי כניסה) ואת הסרגל העליון (כפתור "האזור שלי")
+        // הכתובת של הדף הראשי של התפקיד של המשתמש המחובר
+        // משמש את דף הכניסה ואת כפתור האזור שלי
         public string GetHomePage()
         {
             if (RoleName == AdminRole)
