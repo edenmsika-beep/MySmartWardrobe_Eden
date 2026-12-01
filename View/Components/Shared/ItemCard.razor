@@ -3,7 +3,7 @@
 <div class="item-card h-100">
     <div class="item-head" dir="ltr"><span>@Path</span><span class="dots">···</span></div>
     <div class="ratio ratio-1x1">
-        <img src="@Assets[Image]" alt="@Alt" class="object-fit-cover" />
+        <img src="@GetImageSource()" alt="@Alt" class="object-fit-cover" />
     </div>
     <div class="item-body">
         <p class="mb-1">@Text</p>
@@ -14,6 +14,9 @@
 @code {
     // נתיב התמונה בתוך wwwroot למשל images/item-white-dress
     [Parameter] public string Image { get; set; } = "";
+
+    // תמונה מבסיס הנתונים ככתובת data אם יש היא קודמת לתמונה מ-wwwroot
+    [Parameter] public string ImageUrl { get; set; } = "";
 
     // תיאור התמונה
     [Parameter] public string Alt { get; set; } = "";
@@ -26,4 +29,13 @@
 
     // דירוג ועונה
     [Parameter] public string Meta { get; set; } = "";
+
+    private string GetImageSource()
+    {
+        if (ImageUrl != "")
+        {
+            return ImageUrl;
+        }
+        return Assets[Image];
+    }
 }

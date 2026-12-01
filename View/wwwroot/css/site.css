@@ -1035,6 +1035,26 @@ h1, h2, h3, h4, h5, h6,
     cursor: pointer;
 }
 
+/* תגית שאפשר ללחוץ עליה עונה או סינון קטגוריה */
+.pill-btn {
+    cursor: pointer;
+    font-family: 'Rubik', sans-serif;
+}
+
+    .pill-btn:hover {
+        border-color: var(--ms-frame);
+    }
+
+/* תצוגה מקדימה של תמונת הבגד בדף פריט חדש */
+.item-preview {
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+    background-color: #ffffff;
+    border: 2px solid var(--ms-frame);
+    border-radius: 4px;
+}
+
 /* כשיש תמונה היא ממלאת את העיגול */
 img.avatar {
     object-fit: cover;

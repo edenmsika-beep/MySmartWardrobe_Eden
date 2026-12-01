@@ -1,5 +1,9 @@
 @page "/my-closet/add"
-@* דף הוספת פריט לארון למשתמשת כרגע רק עיצוב *@
+@* דף הוספת פריט לארון למשתמשת שומר באמת בבסיס הנתונים דרך ה-API *@
+@using Model
+@inject HttpClient Http
+@inject UserSession Session
+@inject NavigationManager Navigation
 
 <PageTitle>פריט חדש | MySmartWardrobe</PageTitle>
 
@@ -12,47 +16,219 @@
                 <Win Title="פריט חדש" TitleEn="add_item.exe" BodyClass="p-4 p-md-5">
                     <h1 class="h2 mb-4">עוד משהו יפה לארון ✨</h1>
 
-                    <div class="row g-4">
-                        @* תמונה *@
-                        <div class="col-md-5">
-                            <div class="upload-box">
-                                <span class="big-icon" aria-hidden="true">📷</span>
-                                <p class="fw-bold mb-1">גוררים לכאן תמונה</p>
-                                <p class="small mb-3">או בוחרים מהמחשב (JPG / PNG)</p>
-                                <button type="button" class="btn btn-outline-primary btn-sm">בחירת תמונה</button>
+                    @if (errorMessage != null)
+                    {
+                        <div class="alert alert-danger" role="alert">@errorMessage</div>
+                    }
+
+                    @if (isSaved)
+                    {
+                        <div class="win-msg text-center" role="status">
+                            <p class="mb-1">♥ <strong>הפריט נשמר בארון</strong></p>
+                            <p class="mb-0">עוברים לארון שלך...</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-4">
+                            @* תמונה גוררים לריבוע או לוחצים ובוחרים *@
+                            <div class="col-md-5">
+                                <div class="upload-box drop-zone">
+                                    @if (imageUrl != string.Empty)
+                                    {
+                                        <img src="@imageUrl" alt="התמונה שנבחרה" class="item-preview mb-2" />
+                                        <p class="small mb-0">אפשר לגרור תמונה אחרת כדי להחליף</p>
+                                    }
+                                    else
+                                    {
+                                        <span class="big-icon" aria-hidden="true">📷</span>
+                                        <p class="fw-bold mb-1">גוררים לכאן תמונה</p>
+                                        <p class="small mb-0">או לוחצים כדי לבחור מהמחשב JPG או PNG</p>
+                                    }
+                                    <InputFile class="drop-input" accept=".jpg,.jpeg,.png" OnChange="SelectImageAsync" disabled="@isBusy"
+                                               title="בחירת תמונה" aria-label="בחירת תמונה של הבגד" />
+                                </div>
+                                @if (imageError != "")
+                                {
+                                    <div class="invalid-feedback d-block">@imageError</div>
+                                }
+                            </div>
+
+                            @* פרטי הפריט *@
+                            <div class="col-md-7">
+                                <div class="mb-3">
+                                    <label for="item-category" class="form-label">קטגוריה</label>
+                                    <select id="item-category" class="form-select form-select-lg" @bind="categoryId">
+                                        <option value="0">בחרי קטגוריה</option>
+                                        @foreach (Category category in categories)
+                                        {
+                                            <option value="@category.Id">@category.CategoryName</option>
+                                        }
+                                    </select>
+                                    @if (categoryError != "")
+                                    {
+                                        <div class="invalid-feedback d-block">@categoryError</div>
+                                    }
+                                </div>
+
+                                <Field Id="item-color" Label="צבע" Placeholder="למשל ורוד בייבי"
+                                       @bind-Value="color" Error="@colorError" />
+
+                                @* העונה שנבחרה מסומנת בירוק *@
+                                <p class="form-label mb-2">עונה</p>
+                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                    @foreach (string s in ClothesItemValidator.Seasons)
+                                    {
+                                        <button type="button" class="pill pill-btn @GetSeasonClass(s)" @onclick="() => SelectSeason(s)">@s</button>
+                                    }
+                                </div>
+                                @if (seasonError != "")
+                                {
+                                    <div class="invalid-feedback d-block">@seasonError</div>
+                                }
+
+                                <button type="button" class="btn btn-primary btn-lg w-100 mt-4" disabled="@isBusy" @onclick="SaveAsync">
+                                    @if (isBusy)
+                                    {
+                                        <span>שומרים...</span>
+                                    }
+                                    else
+                                    {
+                                        <span>♥ שומרים בארון</span>
+                                    }
+                                </button>
                             </div>
                         </div>
-
-                        @* פרטי הפריט *@
-                        <div class="col-md-7">
-                            <div class="mb-3">
-                                <label for="item-category" class="form-label">קטגוריה</label>
-                                <select id="item-category" class="form-select form-select-lg">
-                                    <option>חולצות</option>
-                                    <option>חצאיות</option>
-                                    <option>מכנסיים</option>
-                                    <option>שמלות</option>
-                                    <option>נעליים</option>
-                                    <option>אקססוריז</option>
-                                </select>
-                            </div>
-
-                            <Field Id="item-color" Label="צבע" Placeholder="למשל ורוד בייבי" />
-
-                            <p class="form-label mb-2">עונה</p>
-                            <div class="d-flex flex-wrap gap-2 mb-4">
-                                <span class="pill pill-on">☀ קיץ</span>
-                                <span class="pill">❀ אביב</span>
-                                <span class="pill">🍂 סתיו</span>
-                                <span class="pill">❄ חורף</span>
-                                <span class="pill">כל השנה</span>
-                            </div>
-
-                            <button type="button" class="btn btn-primary btn-lg w-100">♥ שומרים בארון</button>
-                        </div>
-                    </div>
+                    }
                 </Win>
             </div>
         </div>
     </div>
 </RoleGuard>
+
+@code {
+    // מה שהמשתמשת בחרה
+    private List<Category> categories = new List<Category>();
+    private int categoryId = 0;
+    private string color = "";
+    private string season = "";
+    private byte[]? image = null;
+    private string imageUrl = string.Empty;
+
+    // הודעות שגיאה לכל שדה
+    private string categoryError = "";
+    private string colorError = "";
+    private string seasonError = "";
+    private string imageError = "";
+    private string? errorMessage = null;
+
+    private bool isBusy = false;
+    private bool isSaved = false;
+
+    // טעינת הקטגוריות מה-API
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            return;
+        }
+
+        try
+        {
+            List<Category>? result = await Http.GetFromJsonAsync<List<Category>>("api/clothesitems/categories");
+            if (result != null)
+            {
+                categories = result;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+    }
+
+    private void SelectSeason(string selected)
+    {
+        season = selected;
+        seasonError = "";
+    }
+
+    private string GetSeasonClass(string s)
+    {
+        if (s == season)
+        {
+            return "pill-on";
+        }
+        return "";
+    }
+
+    // בחירת תמונה הדפדפן מקטין אותה לפני שהיא מגיעה אלינו
+    private async Task SelectImageAsync(InputFileChangeEventArgs e)
+    {
+        imageError = "";
+        try
+        {
+            IBrowserFile file = await e.File.RequestImageFileAsync("image/jpeg", 500, 500);
+
+            using Stream stream = file.OpenReadStream(ClothesItemValidator.MaxImageBytes);
+            using MemoryStream memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            image = memory.ToArray();
+
+            imageUrl = "data:image/jpeg;base64," + Convert.ToBase64String(image);
+        }
+        catch (Exception)
+        {
+            imageError = "לא ניתן לקרוא את הקובץ בחרו תמונה מסוג JPG או PNG";
+        }
+    }
+
+    // שמירה בודקים קודם בדף ואז שולחים ל-API
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        categoryError = ClothesItemValidator.ValidateCategory(categoryId);
+        colorError = ClothesItemValidator.ValidateColor(color);
+        seasonError = ClothesItemValidator.ValidateSeason(season);
+        imageError = ClothesItemValidator.ValidateImage(image);
+
+        if (categoryError != "" || colorError != "" || seasonError != "" || imageError != "")
+        {
+            return;
+        }
+
+        ClothesItem item = new ClothesItem();
+        item.UserId = Session.UserId;
+        item.CategoryId = categoryId;
+        item.Color = color.Trim();
+        item.Season = season;
+        item.ImageData = image!;
+        item.ImageMimeType = "image/jpeg";
+
+        isBusy = true;
+        try
+        {
+            HttpResponseMessage response = await Http.PostAsJsonAsync("api/clothesitems", item);
+            if (!response.IsSuccessStatusCode)
+            {
+                errorMessage = "השמירה נכשלה נסו שוב";
+                return;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+            return;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+
+        // הצלחה הודעה קצרה ומעבר לארון
+        isSaved = true;
+        StateHasChanged();
+        await Task.Delay(1500);
+        Navigation.NavigateTo("my-closet");
+    }
+}

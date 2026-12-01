@@ -14,6 +14,11 @@ string dbConnectionString =
 builder.Services.AddSingleton(
     new DAL.UserDB(dbConnectionString)
 );
+
+// גם ClothesItemDB הוא Singleton מאותה סיבה יש בו רק את מחרוזת החיבור
+builder.Services.AddSingleton(
+    new DAL.ClothesItemDB(dbConnectionString)
+);
 var app = builder.Build();
 
 // שליפת מחרוזת החיבור מ-appsettings.json / User Secrets

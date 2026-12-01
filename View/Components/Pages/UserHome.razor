@@ -1,5 +1,7 @@
 @page "/my-closet"
-@* דף הבית של המשתמשת הארון שלה הנתונים לדוגמה *@
+@* דף הבית של המשתמשת הפריטים בארון אמיתיים מה-API הלוקים וההשראה עדיין לדוגמה *@
+@using Model
+@inject HttpClient Http
 @inject UserSession Session
 
 <PageTitle>הארון שלי | MySmartWardrobe</PageTitle>
@@ -25,7 +27,7 @@
 
         @* מספרים *@
         <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3"><StatTile Icon="♥" Number="42" Label="פריטים בארון" /></div>
+            <div class="col-6 col-md-3"><StatTile Icon="♥" Number="@items.Count.ToString()" Label="פריטים בארון" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="✿" Number="9" Label="לוקים שמורים" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="★" Number="17" Label="תמונות השראה" /></div>
             <div class="col-6 col-md-3"><StatTile Icon="☀" Number="קיץ" Label="העונה עכשיו" /></div>
@@ -55,31 +57,50 @@
 
                 @* הפריטים בארון *@
                 <Win Title="הפריטים שלי" TitleEn="my_items" CssClass="mb-3">
+                    @* סינון לפי קטגוריה *@
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <span class="pill pill-on">הכל</span>
-                        <span class="pill">חולצות</span>
-                        <span class="pill">חצאיות</span>
-                        <span class="pill">נעליים</span>
-                        <span class="pill">אקססוריז</span>
+                        <button type="button" class="pill pill-btn @GetFilterClass(0)" @onclick="() => SelectCategory(0)">הכל</button>
+                        @foreach (Category category in categories)
+                        {
+                            <button type="button" class="pill pill-btn @GetFilterClass(category.Id)" @onclick="() => SelectCategory(category.Id)">@category.CategoryName</button>
+                        }
                     </div>
-                    <div class="row g-3">
-                        <div class="col-6 col-md-3">
-                            <ItemCard Image="images/item-striped-cami.jpg" Alt="גופייה ורודה עם פסים"
-                                      Path="my/striped-cami" Text="פסים ורודים = קיץ ☀" Meta="4.8 · קיץ" />
+
+                    @if (errorMessage != null)
+                    {
+                        <div class="alert alert-danger" role="alert">@errorMessage</div>
+                    }
+
+                    @if (isLoading)
+                    {
+                        <p class="mb-0">טוענים את הארון...</p>
+                    }
+                    else if (items.Count == 0)
+                    {
+                        <div class="win-msg text-center">
+                            <p class="mb-2">הארון שלך עוד ריק ♥</p>
+                            <a href="/my-closet/add" class="btn btn-primary btn-sm">+ מוסיפים פריט ראשון</a>
                         </div>
-                        <div class="col-6 col-md-3">
-                            <ItemCard Image="images/item-polka-bag.jpg" Alt="תיק ורוד עם נקודות"
-                                      Path="my/polka-bag" Text="הולך עם הכל, באמת" Meta="4.9 · כל השנה" />
+                    }
+                    else
+                    {
+                        List<ClothesItem> shownItems = GetFilteredItems();
+                        if (shownItems.Count == 0)
+                        {
+                            <p class="mb-0">אין פריטים בקטגוריה הזו</p>
+                        }
+                        <div class="row g-3">
+                            @foreach (ClothesItem item in shownItems)
+                            {
+                                <div class="col-6 col-md-3">
+                                    <ItemCard ImageUrl="@GetImageUrl(item)" Alt="@($"{item.CategoryName} {item.Color}")"
+                                              Path="@($"my/item-{item.Id}")" Text="@($"{item.CategoryName} · {item.Color}")" Meta="@item.Season" />
+                                    <button type="button" class="btn btn-outline-primary btn-sm w-100 mt-2" disabled="@isBusy"
+                                            @onclick="() => DeleteAsync(item)">מחיקה</button>
+                                </div>
+                            }
                         </div>
-                        <div class="col-6 col-md-3">
-                            <ItemCard Image="images/item-white-dress.jpg" Alt="שמלה לבנה על קולב"
-                                      Path="my/white-dress" Text="לבנה. פשוטה. מושלמת." Meta="4.7 · אביב" />
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <ItemCard Image="images/item-shoe-closet.jpg" Alt="ארון נעליים ורוד"
-                                      Path="my/shoe-shelf" Text="המדף הכי שווה בבית" Meta="5.0 · כל השנה" />
-                        </div>
-                    </div>
+                    }
                 </Win>
 
                 <div class="row g-3">
@@ -115,3 +136,113 @@
         </div>
     </div>
 </RoleGuard>
+
+@code {
+    private List<ClothesItem> items = new List<ClothesItem>();
+    private List<Category> categories = new List<Category>();
+
+    // 0 אומר הכל
+    private int selectedCategoryId = 0;
+
+    private bool isLoading = true;
+    private bool isBusy = false;
+    private string? errorMessage = null;
+
+    // טעינת הבגדים והקטגוריות מה-API
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            return;
+        }
+
+        try
+        {
+            List<Category>? categoryResult = await Http.GetFromJsonAsync<List<Category>>("api/clothesitems/categories");
+            if (categoryResult != null)
+            {
+                categories = categoryResult;
+            }
+
+            List<ClothesItem>? itemResult = await Http.GetFromJsonAsync<List<ClothesItem>>($"api/clothesitems/user/{Session.UserId}");
+            if (itemResult != null)
+            {
+                items = itemResult;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void SelectCategory(int categoryId)
+    {
+        selectedCategoryId = categoryId;
+    }
+
+    private string GetFilterClass(int categoryId)
+    {
+        if (categoryId == selectedCategoryId)
+        {
+            return "pill-on";
+        }
+        return "";
+    }
+
+    // הפריטים שמוצגים לפי הקטגוריה שנבחרה
+    private List<ClothesItem> GetFilteredItems()
+    {
+        if (selectedCategoryId == 0)
+        {
+            return items;
+        }
+
+        List<ClothesItem> result = new List<ClothesItem>();
+        foreach (ClothesItem item in items)
+        {
+            if (item.CategoryId == selectedCategoryId)
+            {
+                result.Add(item);
+            }
+        }
+        return result;
+    }
+
+    // הבתים של התמונה הופכים לכתובת data כמו בתמונת הפרופיל
+    private string GetImageUrl(ClothesItem item)
+    {
+        return $"data:{item.ImageMimeType};base64," + Convert.ToBase64String(item.ImageData);
+    }
+
+    // מחיקת פריט מהארון
+    private async Task DeleteAsync(ClothesItem item)
+    {
+        errorMessage = null;
+        isBusy = true;
+        try
+        {
+            HttpResponseMessage response = await Http.DeleteAsync($"api/clothesitems/{item.Id}?userId={Session.UserId}");
+            if (response.IsSuccessStatusCode)
+            {
+                items.Remove(item);
+            }
+            else
+            {
+                errorMessage = "המחיקה נכשלה נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

@@ -14,6 +14,7 @@ namespace DAL
             await CreateTablesAsync(connectionString);
             await AddProfileImageColumnAsync(connectionString);
             await SeedRolesAsync(connectionString);
+            await SeedCategoriesAsync(connectionString);
             await SeedUsersAsync(connectionString);
             Console.WriteLine("[DB] Initialization finished, the server is ready for requests");
         }
@@ -245,6 +246,39 @@ namespace DAL
             {
                 Console.WriteLine("[DB] Roles table already filled");
             }
+        }
+
+        // הכנסת הקטגוריות של הבגדים רק אם הטבלה ריקה
+        private static async Task SeedCategoriesAsync(string connectionString)
+        {
+            var builder = new MySqlConnectionStringBuilder(connectionString);
+            builder.Database = DatabaseName;
+
+            await using var connection = new MySqlConnection(
+                builder.ConnectionString);
+
+            await connection.OpenAsync();
+
+            string checkSql = "SELECT COUNT(*) FROM Categories;";
+            await using var checkCommand = new MySqlCommand(checkSql, connection);
+            long count = Convert.ToInt64(await checkCommand.ExecuteScalarAsync());
+
+            if (count > 0)
+            {
+                Console.WriteLine("[DB] Categories table already filled");
+                return;
+            }
+
+            string[] categories = { "חולצות", "חצאיות", "מכנסיים", "שמלות", "נעליים", "אקססוריז" };
+            string insertSql = "INSERT INTO Categories (CategoryName) VALUES (@Name);";
+
+            foreach (string name in categories)
+            {
+                await using var insertCommand = new MySqlCommand(insertSql, connection);
+                insertCommand.Parameters.AddWithValue("@Name", name);
+                await insertCommand.ExecuteNonQueryAsync();
+            }
+            Console.WriteLine($"[DB] Added {categories.Length} clothes categories");
         }
 
         // הכנסת שני מנהלים שמונה משתמשים ויועצת אחת רק אם טבלת המשתמשים ריקה
