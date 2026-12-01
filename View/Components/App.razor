@@ -51,6 +51,18 @@
     <script>
             Blazor.addEventListener('enhancedload', applyTheme);
     </script>
+    @* תמונה שנגררת מחוץ לאזור ההעלאה לא נפתחת בחלון חדש *@
+    <script>
+            function isFileInput(target) {
+                return target instanceof HTMLInputElement && target.type === 'file';
+            }
+            window.addEventListener('dragover', function (e) {
+                if (!isFileInput(e.target)) { e.preventDefault(); }
+            });
+            window.addEventListener('drop', function (e) {
+                if (!isFileInput(e.target)) { e.preventDefault(); }
+            });
+    </script>
 </body>
 
 </html>

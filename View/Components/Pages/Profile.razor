@@ -34,7 +34,14 @@
                         </div>
 
                         <h2 class="h5 mb-3">📷 תמונת פרופיל</h2>
-                        <InputFile class="form-control mb-2" accept=".jpg,.jpeg,.png" OnChange="SelectImageAsync" disabled="@isBusy" />
+                        @* אזור גרירה שדה הקובץ שקוף ומכסה את כל האזור ככה אפשר לגרור לכאן תמונה או ללחוץ ולבחור *@
+                        <div class="upload-box drop-zone mb-2">
+                            <span class="big-icon" aria-hidden="true">📷</span>
+                            <p class="fw-bold mb-1">גוררים לכאן תמונה</p>
+                            <p class="small mb-0">או לוחצים כדי לבחור מהמחשב JPG או PNG</p>
+                            <InputFile class="drop-input" accept=".jpg,.jpeg,.png" OnChange="SelectImageAsync" disabled="@isBusy"
+                                       title="בחירת תמונה" aria-label="בחירת תמונת פרופיל" />
+                        </div>
                         @if (imageMessage != null)
                         {
                             <div class="win-msg small mb-2" role="status">@imageMessage</div>

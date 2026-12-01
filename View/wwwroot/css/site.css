@@ -1014,6 +1014,27 @@ h1, h2, h3, h4, h5, h6,
     box-shadow: 3px 3px 0 var(--ms-lime);
 }
 
+/* אזור גרירת תמונה בדף הפרופיל */
+.drop-zone {
+    position: relative;
+    height: auto;
+    min-height: 160px;
+}
+
+    .drop-zone:hover {
+        background-color: var(--ms-win);
+    }
+
+/* שדה הקובץ שקוף ומכסה את כל האזור ככה גרירה או לחיצה בכל מקום באזור עובדות */
+.drop-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
 /* כשיש תמונה היא ממלאת את העיגול */
 img.avatar {
     object-fit: cover;
