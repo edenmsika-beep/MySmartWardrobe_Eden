@@ -1013,3 +1013,82 @@ h1, h2, h3, h4, h5, h6,
     border-radius: 50%;
     box-shadow: 3px 3px 0 var(--ms-lime);
 }
+
+/* כשיש תמונה היא ממלאת את העיגול */
+img.avatar {
+    object-fit: cover;
+    background-color: #ffffff;
+}
+
+/* ===== תפריט האתר בסרגל העליון ===== */
+.site-link {
+    font-weight: 700;
+    font-size: .9rem;
+    color: #ffffff;
+    text-decoration: none;
+    text-shadow: 1px 1px 0 var(--ms-frame);
+    border: 2px solid transparent;
+    border-radius: 3px;
+    padding: .15rem .55rem;
+    white-space: nowrap;
+}
+
+    .site-link:hover {
+        color: #ffffff;
+        border-color: var(--ms-frame);
+    }
+
+    /* הקישור של הדף הנוכחי מודגש */
+    .site-link.active {
+        color: var(--ms-ink);
+        text-shadow: none;
+        background-color: var(--ms-lime);
+        border-color: var(--ms-frame);
+    }
+
+/* ===== עיגול התמונה ותפריט המשתמש ===== */
+.user-menu-wrap {
+    position: relative;
+}
+
+.user-avatar {
+    width: 2.3rem;
+    height: 2.3rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Silkscreen', monospace;
+    font-weight: 700;
+    color: var(--ms-ink);
+    background-color: var(--ms-lime);
+    border: 2px solid var(--ms-frame);
+    border-radius: 50%;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, .25);
+    cursor: pointer;
+}
+
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.user-menu {
+    position: absolute;
+    top: calc(100% + .5rem);
+    left: 0;
+    z-index: 1040;
+    min-width: 11rem;
+    background-color: var(--ms-panel);
+    border: 3px solid var(--ms-frame);
+    border-radius: 6px;
+    padding: .75rem;
+    box-shadow: 4px 4px 0 var(--ms-pink);
+}
+
+.user-menu-name {
+    font-weight: 700;
+    white-space: nowrap;
+}

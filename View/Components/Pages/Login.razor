@@ -123,6 +123,14 @@
 
             // שומרים בשירות מכאן כל הדפים יודעים מי מחובר
             Session.Login(user);
+
+            // טעינת תמונת הפרופיל אם אין תמונה ה-API מחזיר 404 והעיגול מציג את האות הראשונה
+            HttpResponseMessage imageResponse = await Http.GetAsync($"api/users/{user.Id}/image");
+            if (imageResponse.IsSuccessStatusCode)
+            {
+                byte[]? image = await imageResponse.Content.ReadFromJsonAsync<byte[]>();
+                Session.SetProfileImage(image);
+            }
         }
         catch (HttpRequestException)
         {

@@ -12,6 +12,7 @@ namespace DAL
         {
             await CreateDatabaseAsync(connectionString);
             await CreateTablesAsync(connectionString);
+            await AddProfileImageColumnAsync(connectionString);
             await SeedRolesAsync(connectionString);
             await SeedUsersAsync(connectionString);
             Console.WriteLine("[DB] Initialization finished, the server is ready for requests");
@@ -86,6 +87,7 @@ namespace DAL
                     PasswordHash VARCHAR(255) NOT NULL,
                     RoleId INT NOT NULL,
                     IsActive BOOLEAN NOT NULL DEFAULT TRUE,
+                    ProfileImage MEDIUMBLOB NULL,
                     FOREIGN KEY (RoleId)
                         REFERENCES Roles(RoleId)
                 );",
@@ -171,6 +173,36 @@ namespace DAL
                 await command.ExecuteNonQueryAsync();
             }
             Console.WriteLine("[DB] All seven tables are ready");
+        }
+
+        // הוספת העמודה ProfileImage לבסיס נתונים שכבר היה קיים
+        // CREATE TABLE IF NOT EXISTS לא משנה טבלה קיימת לכן מוסיפים את העמודה עם ALTER TABLE
+        private static async Task AddProfileImageColumnAsync(string connectionString)
+        {
+            var builder = new MySqlConnectionStringBuilder(connectionString);
+            builder.Database = DatabaseName;
+
+            await using var connection = new MySqlConnection(
+                builder.ConnectionString);
+
+            await connection.OpenAsync();
+
+            // בודקים בטבלת המידע של השרת אם בטבלת המשתמשים כבר יש עמודה בשם הזה
+            string checkSql = @"
+                SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Users' AND COLUMN_NAME = 'ProfileImage';";
+
+            await using var checkCommand = new MySqlCommand(checkSql, connection);
+            long count = Convert.ToInt64(await checkCommand.ExecuteScalarAsync());
+            if (count > 0)
+            {
+                return;
+            }
+
+            string alterSql = "ALTER TABLE Users ADD COLUMN ProfileImage MEDIUMBLOB NULL;";
+            await using var alterCommand = new MySqlCommand(alterSql, connection);
+            await alterCommand.ExecuteNonQueryAsync();
+            Console.WriteLine("[DB] Added column ProfileImage to Users");
         }
 
         // הכנסת התפקידים הבסיסיים רק אם הטבלה ריקה

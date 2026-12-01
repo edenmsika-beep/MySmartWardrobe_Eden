@@ -19,6 +19,9 @@ namespace View.Services
         public int RoleId { get; private set; }
         public string RoleName { get; private set; } = string.Empty;
 
+        // תמונת הפרופיל ככתובת data שאפשר לשים ב-src של img ריק אם אין תמונה
+        public string ProfileImageUrl { get; private set; } = string.Empty;
+
         // מזהה של משתמש אמיתי תמיד גדול מ-0
         public bool IsLoggedIn => UserId > 0;
 
@@ -33,6 +36,8 @@ namespace View.Services
             Email = user.Email;
             RoleId = user.RoleId;
             RoleName = user.RoleName;
+            // התמונה נטענת בנפרד אחרי הכניסה
+            ProfileImageUrl = string.Empty;
             if (OnChange != null)
             {
                 OnChange.Invoke();
@@ -47,6 +52,37 @@ namespace View.Services
             Email = string.Empty;
             RoleId = 0;
             RoleName = string.Empty;
+            ProfileImageUrl = string.Empty;
+            if (OnChange != null)
+            {
+                OnChange.Invoke();
+            }
+        }
+
+        // שמירת תמונת הפרופיל
+        // תגית img לא מקבלת מערך בתים אז בונים כתובת data עם הבתים בשיטת Base64
+        public void SetProfileImage(byte[]? image)
+        {
+            if (image == null)
+            {
+                ProfileImageUrl = string.Empty;
+            }
+            else
+            {
+                ProfileImageUrl = "data:image/jpeg;base64," + Convert.ToBase64String(image);
+            }
+
+            // האירוע מעדכן את העיגול בסרגל העליון מיד
+            if (OnChange != null)
+            {
+                OnChange.Invoke();
+            }
+        }
+
+        // עדכון האימייל אחרי שינוי בדף הפרופיל
+        public void SetEmail(string email)
+        {
+            Email = email;
             if (OnChange != null)
             {
                 OnChange.Invoke();

@@ -15,6 +15,9 @@ namespace MySmartWardrobe.Controllers
     {
         private readonly UserDB userDB;
 
+        // הגודל המקסימלי של תמונת פרופיל 1 מגה בייט
+        private const int MaxImageBytes = 1024 * 1024;
+
         // מחלקת הגישה למשתמשים מגיעה אוטומטית מהרישום בקובץ ההפעלה (Dependency Injection)
         public UsersController(UserDB userDB)
         {
@@ -156,10 +159,53 @@ namespace MySmartWardrobe.Controllers
         }
 
         // עדכון סיסמה. גוף הבקשה: הסיסמה החדשה כמחרוזת
+        // הסיסמה החדשה נבדקת עם אותם כללים של ההרשמה
         [HttpPut("{id:int}/password")]
         public async Task<IActionResult> UpdatePassword(int id, [FromBody] string newPassword)
         {
-            return await userDB.UpdatePasswordAsync(id, newPassword) ? NoContent() : NotFound();
+            string error = UserValidator.ValidatePassword(newPassword);
+            if (error != "")
+            {
+                return BadRequest(error);
+            }
+
+            bool updated = await userDB.UpdatePasswordAsync(id, newPassword);
+            if (!updated)
+            {
+                return NotFound();
+            }
+            return NoContent();
+        }
+
+        // שליפת תמונת פרופיל מגיעה כמחרוזת Base64 בתוך JSON
+        // 404 אם אין למשתמש תמונה
+        [HttpGet("{id:int}/image")]
+        public async Task<ActionResult<byte[]>> GetProfileImage(int id)
+        {
+            byte[]? image = await userDB.GetProfileImageAsync(id);
+            if (image == null)
+            {
+                return NotFound();
+            }
+            return Ok(image);
+        }
+
+        // שמירת תמונת פרופיל
+        [HttpPut("{id:int}/image")]
+        public async Task<IActionResult> UpdateProfileImage(int id, [FromBody] byte[] image)
+        {
+            // הגנה תמונה ריקה או גדולה מ-1 מגה בייט לא נשמרת
+            if (image.Length == 0 || image.Length > MaxImageBytes)
+            {
+                return BadRequest("Image must be between 1 byte and 1 MB.");
+            }
+
+            bool updated = await userDB.UpdateProfileImageAsync(id, image);
+            if (!updated)
+            {
+                return NotFound();
+            }
+            return NoContent();
         }
 
         // עדכון אימייל. גוף הבקשה: האימייל החדש כמחרוזת.
@@ -167,6 +213,13 @@ namespace MySmartWardrobe.Controllers
         [HttpPut("{id:int}/email")]
         public async Task<IActionResult> UpdateEmail(int id, [FromBody] string newEmail)
         {
+            // האימייל החדש נבדק עם אותם כללים של ההרשמה
+            string error = UserValidator.ValidateEmail(newEmail);
+            if (error != "")
+            {
+                return BadRequest(error);
+            }
+
             if (await userDB.EmailExistsAsync(newEmail))
                 return Conflict("Email already exists.");
 

@@ -1,5 +1,7 @@
 @page "/profile"
-@* הפרופיל שינוי אימייל וסיסמה לכל משתמש מחובר כרגע רק עיצוב *@
+@* הפרופיל לכל משתמש מחובר תמונת פרופיל שינוי אימייל ושינוי סיסמה *@
+@using Model
+@inject HttpClient Http
 @inject UserSession Session
 
 <PageTitle>הפרופיל שלי | MySmartWardrobe</PageTitle>
@@ -12,23 +14,251 @@
                     <a href="@Session.GetHomePage()" class="btn btn-outline-primary btn-sm mb-3">→ חזרה לאזור שלי</a>
 
                     <Win Title="הפרופיל שלי" TitleEn="profile.exe" BodyClass="p-4 p-md-5">
+
+                        @* תמונה שנבחרה ועוד לא נשמרה או התמונה השמורה או האות הראשונה *@
                         <div class="text-center mb-4">
-                            <span class="avatar" aria-hidden="true">♥</span>
+                            @if (selectedImageUrl != string.Empty)
+                            {
+                                <img class="avatar" src="@selectedImageUrl" alt="התמונה שנבחרה" />
+                            }
+                            else if (Session.ProfileImageUrl != string.Empty)
+                            {
+                                <img class="avatar" src="@Session.ProfileImageUrl" alt="תמונת פרופיל" />
+                            }
+                            else
+                            {
+                                <span class="avatar" aria-hidden="true">@GetFirstLetter()</span>
+                            }
                             <p class="profile-name mt-2 mb-1" dir="ltr">@Session.Username</p>
                             <span class="role-badge">@Session.RoleName</span>
                         </div>
 
+                        <h2 class="h5 mb-3">📷 תמונת פרופיל</h2>
+                        <InputFile class="form-control mb-2" accept=".jpg,.jpeg,.png" OnChange="SelectImageAsync" disabled="@isBusy" />
+                        @if (imageMessage != null)
+                        {
+                            <div class="win-msg small mb-2" role="status">@imageMessage</div>
+                        }
+                        @if (selectedImage != null)
+                        {
+                            <div class="d-flex gap-2 mb-2">
+                                <button type="button" class="btn btn-primary flex-grow-1" disabled="@isBusy" @onclick="SaveImageAsync">♥ שמירת התמונה</button>
+                                <button type="button" class="btn btn-outline-primary" disabled="@isBusy" @onclick="CancelImage">ביטול</button>
+                            </div>
+                        }
+                        <div class="mb-4"></div>
+
                         <h2 class="h5 mb-3">✉ שינוי אימייל</h2>
-                        <Field Id="profile-email" Label="אימייל חדש" Type="email" Dir="ltr" Placeholder="@Session.Email" />
-                        <button type="button" class="btn btn-outline-primary w-100 mb-4">שמירת אימייל</button>
+                        <Field Id="profile-email" Label="אימייל חדש" Type="email" Dir="ltr" Placeholder="@Session.Email"
+                               @bind-Value="newEmail" Error="@emailError" />
+                        @if (emailMessage != null)
+                        {
+                            <div class="win-msg small mb-2" role="status">@emailMessage</div>
+                        }
+                        <button type="button" class="btn btn-outline-primary w-100 mb-4" disabled="@isBusy" @onclick="SaveEmailAsync">שמירת אימייל</button>
 
                         <h2 class="h5 mb-3">🔒 שינוי סיסמה</h2>
-                        <Field Id="profile-password" Label="סיסמה חדשה" Type="password" Dir="ltr" />
-                        <Field Id="profile-confirm" Label="אימות סיסמה" Type="password" Dir="ltr" />
-                        <button type="button" class="btn btn-primary w-100">♥ שמירת סיסמה</button>
+                        <Field Id="profile-password" Label="סיסמה חדשה" Type="password" Dir="ltr"
+                               @bind-Value="newPassword" Error="@passwordError" />
+                        <Field Id="profile-confirm" Label="אימות סיסמה" Type="password" Dir="ltr"
+                               @bind-Value="confirmPassword" Error="@confirmError" />
+                        @if (passwordMessage != null)
+                        {
+                            <div class="win-msg small mb-2" role="status">@passwordMessage</div>
+                        }
+                        <button type="button" class="btn btn-primary w-100" disabled="@isBusy" @onclick="SavePasswordAsync">♥ שמירת סיסמה</button>
                     </Win>
                 </div>
             </div>
         </div>
     </section>
 </RoleGuard>
+
+@code {
+    // הגודל המקסימלי של התמונה 1 מגה בייט כמו ב-API
+    private const int MaxImageBytes = 1024 * 1024;
+
+    // התמונה שנבחרה ועוד לא נשמרה
+    private byte[]? selectedImage = null;
+    private string selectedImageUrl = string.Empty;
+    private string? imageMessage = null;
+
+    // שינוי אימייל
+    private string newEmail = "";
+    private string emailError = "";
+    private string? emailMessage = null;
+
+    // שינוי סיסמה
+    private string newPassword = "";
+    private string confirmPassword = "";
+    private string passwordError = "";
+    private string confirmError = "";
+    private string? passwordMessage = null;
+
+    // true בזמן שבקשה בדרך הכפתורים מושבתים
+    private bool isBusy = false;
+
+    // האות הראשונה של שם המשתמש למי שאין תמונה
+    private string GetFirstLetter()
+    {
+        if (Session.Username == string.Empty)
+        {
+            return "?";
+        }
+        return Session.Username.Substring(0, 1).ToUpper();
+    }
+
+    // בחירת קובץ התמונה עוד לא נשמרת רק מוצגת
+    private async Task SelectImageAsync(InputFileChangeEventArgs e)
+    {
+        imageMessage = null;
+        try
+        {
+            // הדפדפן מקטין את התמונה ל-300 על 300 לכל היותר וממיר אותה ל-JPEG
+            IBrowserFile file = await e.File.RequestImageFileAsync("image/jpeg", 300, 300);
+
+            // קריאת הקובץ לתוך מערך של בתים
+            using Stream stream = file.OpenReadStream(MaxImageBytes);
+            using MemoryStream memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            selectedImage = memory.ToArray();
+
+            // הצגת התמונה בעיגול כדי לראות אותה לפני השמירה
+            selectedImageUrl = "data:image/jpeg;base64," + Convert.ToBase64String(selectedImage);
+            imageMessage = "התמונה עוד לא נשמרה אפשר לבחור תמונה אחרת או ללחוץ על שמירה";
+        }
+        catch (Exception)
+        {
+            imageMessage = "לא ניתן לקרוא את הקובץ בחרו תמונה מסוג JPG או PNG";
+        }
+    }
+
+    // שמירת התמונה רק בלחיצה
+    private async Task SaveImageAsync()
+    {
+        if (selectedImage == null)
+        {
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            HttpResponseMessage response = await Http.PutAsJsonAsync($"api/users/{Session.UserId}/image", selectedImage);
+            if (response.IsSuccessStatusCode)
+            {
+                Session.SetProfileImage(selectedImage);
+                selectedImage = null;
+                selectedImageUrl = string.Empty;
+                imageMessage = "התמונה נשמרה ♥";
+            }
+            else
+            {
+                imageMessage = "שמירת התמונה נכשלה נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            imageMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    // ביטול חוזרים לתמונה השמורה
+    private void CancelImage()
+    {
+        selectedImage = null;
+        selectedImageUrl = string.Empty;
+        imageMessage = null;
+    }
+
+    // שמירת אימייל חדש
+    private async Task SaveEmailAsync()
+    {
+        emailMessage = null;
+        emailError = UserValidator.ValidateEmail(newEmail);
+        if (emailError != "")
+        {
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            string email = newEmail.Trim();
+            HttpResponseMessage response = await Http.PutAsJsonAsync($"api/users/{Session.UserId}/email", email);
+            if (response.IsSuccessStatusCode)
+            {
+                Session.SetEmail(email);
+                newEmail = "";
+                emailMessage = "האימייל עודכן ♥";
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                emailError = "האימייל הזה כבר רשום במערכת";
+            }
+            else
+            {
+                emailMessage = "עדכון האימייל נכשל נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            emailMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    // שמירת סיסמה חדשה עם אותם כללים של ההרשמה
+    private async Task SavePasswordAsync()
+    {
+        passwordMessage = null;
+        passwordError = UserValidator.ValidatePassword(newPassword);
+
+        // אימות הסיסמה שייך רק לטופס ולכן נשאר בדף
+        confirmError = "";
+        if (string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            confirmError = "צריך לאמת את הסיסמה";
+        }
+        else if (newPassword != confirmPassword)
+        {
+            confirmError = "הסיסמאות לא תואמות";
+        }
+
+        if (passwordError != "" || confirmError != "")
+        {
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            HttpResponseMessage response = await Http.PutAsJsonAsync($"api/users/{Session.UserId}/password", newPassword);
+            if (response.IsSuccessStatusCode)
+            {
+                newPassword = "";
+                confirmPassword = "";
+                passwordMessage = "הסיסמה עודכנה ♥";
+            }
+            else
+            {
+                passwordMessage = "עדכון הסיסמה נכשל נסו שוב";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            passwordMessage = "השרת לא זמין כרגע נסו שוב בעוד רגע";
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

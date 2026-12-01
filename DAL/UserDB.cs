@@ -322,6 +322,52 @@ namespace DAL
             return deleted;
         }
 
+        // שמירת תמונת פרופיל מערך הבתים נשמר בעמודת MEDIUMBLOB
+        public async Task<bool> UpdateProfileImageAsync(int userId, byte[] image)
+        {
+            string sql = "UPDATE Users SET ProfileImage = @Image WHERE UserId = @UserId;";
+
+            using var connection = new MySqlConnection(connectionString);
+            await connection.OpenAsync();
+
+            using var command = new MySqlCommand(sql, connection);
+            // מערך הבתים מועבר כפרמטר בדיוק כמו טקסט או מספר
+            command.Parameters.AddWithValue("@Image", image);
+            command.Parameters.AddWithValue("@UserId", userId);
+
+            bool updated = await command.ExecuteNonQueryAsync() > 0;
+            if (updated)
+            {
+                Console.WriteLine($"[Users] Profile image of user {userId} saved ({image.Length} bytes)");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Profile image save failed: no user with id {userId}");
+            }
+            return updated;
+        }
+
+        // שליפת תמונת פרופיל
+        // התמונה לא נמצאת ב-SelectUserSql כדי שרשימת כל המשתמשים לא תמשוך את כל התמונות
+        public async Task<byte[]?> GetProfileImageAsync(int userId)
+        {
+            string sql = "SELECT ProfileImage FROM Users WHERE UserId = @UserId;";
+
+            using var connection = new MySqlConnection(connectionString);
+            await connection.OpenAsync();
+
+            using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@UserId", userId);
+
+            // null אין משתמש כזה DBNull.Value יש משתמש והעמודה ריקה
+            object? result = await command.ExecuteScalarAsync();
+            if (result == null || result == DBNull.Value)
+            {
+                return null;
+            }
+            return (byte[])result;
+        }
+
         // המרת שורה מהמסד לאובייקט User
         private static User ReadUser(DbDataReader reader)
         {

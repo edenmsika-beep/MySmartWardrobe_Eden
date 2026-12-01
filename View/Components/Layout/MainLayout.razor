@@ -11,13 +11,37 @@
         <div class="container-xl d-flex justify-content-between align-items-center gap-2 py-2">
             <Logo />
             <nav class="d-flex align-items-center gap-2">
+                @* תפריט האתר NavLink מסמן את הקישור של הדף הנוכחי *@
+                <NavLink class="site-link d-none d-md-inline-block" href="" Match="NavLinkMatch.All">דף הבית</NavLink>
+
                 @* שלום אורח או שלום שם משתמש *@
                 @if (Session.IsLoggedIn)
                 {
-                    <span class="hello-user fw-semibold d-none d-sm-inline">שלום, @Session.Username ♥</span>
                     @* קישור לדף הראשי של התפקיד *@
-                    <a href="@Session.GetHomePage()" class="btn btn-primary btn-sm">♥ האזור שלי</a>
-                    <button type="button" class="btn btn-outline-primary btn-sm" @onclick="Logout">יציאה</button>
+                    <NavLink class="site-link" href="@Session.GetHomePage()">♥ האזור שלי</NavLink>
+
+                    @* עיגול התמונה לחיצה פותחת את תפריט המשתמש ולחיצה נוספת סוגרת *@
+                    <div class="user-menu-wrap">
+                        <button type="button" class="user-avatar" @onclick="ToggleMenu" aria-label="תפריט המשתמש" title="@Session.Username">
+                            @if (Session.ProfileImageUrl != string.Empty)
+                            {
+                                <img src="@Session.ProfileImageUrl" alt="תמונת פרופיל" />
+                            }
+                            else
+                            {
+                                <span>@GetFirstLetter()</span>
+                            }
+                        </button>
+
+                        @if (menuOpen)
+                        {
+                            <div class="user-menu">
+                                <p class="user-menu-name mb-2">שלום, <span dir="ltr">@Session.Username</span> ♥</p>
+                                <button type="button" class="btn btn-outline-primary btn-sm w-100 mb-2" @onclick="GoToProfile">הפרופיל שלי</button>
+                                <button type="button" class="btn btn-primary btn-sm w-100" @onclick="Logout">יציאה</button>
+                            </div>
+                        }
+                    </div>
                 }
                 else
                 {
@@ -71,9 +95,35 @@
         InvokeAsync(StateHasChanged);
     }
 
+    // האם תפריט המשתמש פתוח
+    private bool menuOpen = false;
+
+    private void ToggleMenu()
+    {
+        menuOpen = !menuOpen;
+    }
+
+    // האות הראשונה של שם המשתמש למי שאין תמונה
+    private string GetFirstLetter()
+    {
+        if (Session.Username == string.Empty)
+        {
+            return "?";
+        }
+        return Session.Username.Substring(0, 1).ToUpper();
+    }
+
+    // מעבר לדף הפרופיל רק כשבוחרים אפשרות בתפריט
+    private void GoToProfile()
+    {
+        menuOpen = false;
+        Navigation.NavigateTo("profile");
+    }
+
     // יציאה מנקים את השירות וחוזרים לדף הבית
     private void Logout()
     {
+        menuOpen = false;
         Session.Logout();
         Navigation.NavigateTo("");
     }
