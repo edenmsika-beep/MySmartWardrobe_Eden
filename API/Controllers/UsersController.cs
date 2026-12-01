@@ -80,10 +80,16 @@ namespace MySmartWardrobe.Controllers
         {
             // קוד 409: שם המשתמש או האימייל כבר תפוסים
             if (await userDB.UsernameExistsAsync(user.Username))
+            {
+                Console.WriteLine($"[Register] Failed, username taken: {user.Username}");
                 return Conflict("Username already exists.");
+            }
 
             if (await userDB.EmailExistsAsync(user.Email))
+            {
+                Console.WriteLine($"[Register] Failed, email taken: {user.Email}");
                 return Conflict("Email already exists.");
+            }
 
             try
             {
@@ -92,6 +98,7 @@ namespace MySmartWardrobe.Controllers
             catch (InvalidOperationException ex)
             {
                 // תפקיד שלא קיים בטבלת התפקידים: קוד 400, בקשה שגויה
+                Console.WriteLine($"[Register] Failed, role not found: {roleName}");
                 return BadRequest(ex.Message);
             }
 

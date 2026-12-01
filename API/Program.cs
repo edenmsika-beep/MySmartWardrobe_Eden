@@ -25,9 +25,18 @@ string serverConnectionString =
     );
 
 // יצירת בסיס הנתונים, הטבלאות ונתוני ברירת המחדל
-await DAL.DatabaseInitializer.InitializeAsync(
-    serverConnectionString
-);
+// אם החיבור נכשל מדפיסים הודעה ברורה ו-throw זורק שוב את החריגה כדי שהשרת לא יעלה בלי בסיס נתונים
+try
+{
+    await DAL.DatabaseInitializer.InitializeAsync(
+        serverConnectionString
+    );
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"[DB] Database connection failed: {ex.Message}");
+    throw;
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

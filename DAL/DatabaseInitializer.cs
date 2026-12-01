@@ -14,6 +14,7 @@ namespace DAL
             await CreateTablesAsync(connectionString);
             await SeedRolesAsync(connectionString);
             await SeedUsersAsync(connectionString);
+            Console.WriteLine("[DB] Initialization finished, the server is ready for requests");
         }
 
         // יצירת מסד הנתונים אם הוא לא קיים
@@ -25,7 +26,16 @@ namespace DAL
             await using var connection = new MySqlConnection(
                 builder.ConnectionString);
 
+            // הודעה לפני החיבור ואחריו ככה רואים איפה הקוד נעצר אם החיבור נכשל
+            Console.WriteLine("[DB] Connecting to the MySQL server...");
             await connection.OpenAsync();
+            Console.WriteLine("[DB] Connected to the server");
+
+            // בודקים בטבלת המערכת של השרת אם בסיס הנתונים כבר קיים
+            string existsSql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @Name;";
+            await using var existsCommand = new MySqlCommand(existsSql, connection);
+            existsCommand.Parameters.AddWithValue("@Name", DatabaseName);
+            long existing = Convert.ToInt64(await existsCommand.ExecuteScalarAsync());
 
             string sql = $@"
                 CREATE DATABASE IF NOT EXISTS `{DatabaseName}`
@@ -34,6 +44,15 @@ namespace DAL
 
             await using var command = new MySqlCommand(sql, connection);
             await command.ExecuteNonQueryAsync();
+
+            if (existing > 0)
+            {
+                Console.WriteLine($"[DB] Database {DatabaseName} already exists");
+            }
+            else
+            {
+                Console.WriteLine($"[DB] Created new database: {DatabaseName}");
+            }
         }
 
         // יצירת שבע הטבלאות
@@ -151,6 +170,7 @@ namespace DAL
                 await using var command = new MySqlCommand(sql, connection);
                 await command.ExecuteNonQueryAsync();
             }
+            Console.WriteLine("[DB] All seven tables are ready");
         }
 
         // הכנסת התפקידים הבסיסיים רק אם הטבלה ריקה
@@ -187,6 +207,11 @@ namespace DAL
                 insertCommand.Parameters.AddWithValue("@consultant", "Consultant");
 
                 await insertCommand.ExecuteNonQueryAsync();
+                Console.WriteLine("[DB] Added the three roles: Admin, User, Consultant");
+            }
+            else
+            {
+                Console.WriteLine("[DB] Roles table already filled");
             }
         }
 
@@ -251,6 +276,11 @@ namespace DAL
 
                     await insertCommand.ExecuteNonQueryAsync();
                 }
+                Console.WriteLine("[DB] Seed users added");
+            }
+            else
+            {
+                Console.WriteLine($"[DB] Users table already has {count} users, no seed users added");
             }
         }
     }

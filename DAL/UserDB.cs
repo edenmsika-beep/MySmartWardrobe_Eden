@@ -46,6 +46,7 @@ namespace DAL
                 throw new InvalidOperationException($"Role '{roleName}' not found.");
 
             user.Id = (int)command.LastInsertedId;
+            Console.WriteLine($"[Register] New user added: {user.Username} (id {user.Id}, role {roleName})");
             return user.Id;
         }
 
@@ -91,7 +92,10 @@ namespace DAL
             using var reader = await command.ExecuteReaderAsync();
 
             if (!await reader.ReadAsync())
+            {
+                Console.WriteLine($"[Login] Failed, username not found: {username}");
                 return null;
+            }
 
             User user = ReadUser(reader);
 
@@ -99,8 +103,11 @@ namespace DAL
             // Verify שולפת את המלח מהגיבוב מגבבת איתו את הסיסמה שהוקלדה ומשווה
             if (BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             {
+                Console.WriteLine($"[Login] Success: {user.Username} ({user.RoleName})");
                 return user;
             }
+            // מדפיסים רק את שם המשתמש אף פעם לא את הסיסמה
+            Console.WriteLine($"[Login] Failed, wrong password: {username}");
             return null;
         }
 
@@ -117,7 +124,13 @@ namespace DAL
 
             using var reader = await command.ExecuteReaderAsync();
 
-            return await reader.ReadAsync() ? ReadUser(reader) : null;
+            if (!await reader.ReadAsync())
+            {
+                Console.WriteLine($"[Users] No user with id {userId}");
+                return null;
+            }
+            Console.WriteLine($"[Users] Read user by id {userId}");
+            return ReadUser(reader);
         }
 
         // שליפת כל המשתמשים
@@ -137,6 +150,7 @@ namespace DAL
             while (await reader.ReadAsync())
                 users.Add(ReadUser(reader));
 
+            Console.WriteLine($"[Users] Read {users.Count} users");
             return users;
         }
 
@@ -184,7 +198,17 @@ namespace DAL
             command.Parameters.AddWithValue("@RoleName", roleName);
             command.Parameters.AddWithValue("@UserId", userId);
 
-            return await command.ExecuteNonQueryAsync() > 0;
+            // קודם שומרים את התוצאה ורק אחרי שיודעים מה קרה מדפיסים
+            bool updated = await command.ExecuteNonQueryAsync() > 0;
+            if (updated)
+            {
+                Console.WriteLine($"[Users] Role of user {userId} changed to {roleName}");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Role change failed: user {userId} or role {roleName} not found");
+            }
+            return updated;
         }
 
         // עדכון סיסמה
@@ -203,7 +227,16 @@ namespace DAL
             command.Parameters.AddWithValue("@Password", BCrypt.Net.BCrypt.HashPassword(newPassword));
             command.Parameters.AddWithValue("@UserId", userId);
 
-            return await command.ExecuteNonQueryAsync() > 0;
+            bool updated = await command.ExecuteNonQueryAsync() > 0;
+            if (updated)
+            {
+                Console.WriteLine($"[Users] Password of user {userId} updated");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Password update failed: no user with id {userId}");
+            }
+            return updated;
         }
 
         // עדכון אימייל
@@ -221,7 +254,16 @@ namespace DAL
             command.Parameters.AddWithValue("@Email", newEmail);
             command.Parameters.AddWithValue("@UserId", userId);
 
-            return await command.ExecuteNonQueryAsync() > 0;
+            bool updated = await command.ExecuteNonQueryAsync() > 0;
+            if (updated)
+            {
+                Console.WriteLine($"[Users] Email of user {userId} changed to {newEmail}");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Email update failed: no user with id {userId}");
+            }
+            return updated;
         }
 
         // מחיקת משתמש
@@ -235,7 +277,16 @@ namespace DAL
             using var command = new MySqlCommand(sql, connection);
             command.Parameters.AddWithValue("@UserId", userId);
 
-            return await command.ExecuteNonQueryAsync() > 0;
+            bool deleted = await command.ExecuteNonQueryAsync() > 0;
+            if (deleted)
+            {
+                Console.WriteLine($"[Users] User {userId} deleted");
+            }
+            else
+            {
+                Console.WriteLine($"[Users] Delete failed: no user with id {userId}");
+            }
+            return deleted;
         }
 
         // המרת שורה מהמסד לאובייקט User
