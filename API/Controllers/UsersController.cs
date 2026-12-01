@@ -78,6 +78,15 @@ namespace MySmartWardrobe.Controllers
         [HttpPost]
         public async Task<ActionResult<User>> Add([FromBody] User user, [FromQuery] string roleName = "User")
         {
+            // בדיקת תקינות גם בשרת כי אפשר לשלוח בקשה ל-API גם בלי הדף
+            List<string> errors = UserValidator.Validate(user);
+            if (errors.Count > 0)
+            {
+                // קוד 400 בקשה שגויה התשובה כוללת את רשימת השגיאות
+                Console.WriteLine($"[Register] Failed, invalid data: {user.Username}");
+                return BadRequest(errors);
+            }
+
             // קוד 409: שם המשתמש או האימייל כבר תפוסים
             if (await userDB.UsernameExistsAsync(user.Username))
             {

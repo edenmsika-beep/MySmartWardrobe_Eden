@@ -41,6 +41,18 @@ Content-Type: application/json
 
 ###
 
+# הרשמה עם נתונים לא תקינים מצפים לקוד 400 ולשלוש שגיאות
+POST {{API_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "username": "a",
+  "email": "not-an-email",
+  "passwordHash": "123"
+}
+
+###
+
 # התחברות עם פרטים נכונים
 POST {{API_HostAddress}}/api/users/login
 Content-Type: application/json

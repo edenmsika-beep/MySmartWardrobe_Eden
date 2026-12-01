@@ -1,6 +1,5 @@
 @page "/register"
 @* בלי rendermode כאן הוא נקבע בקובץ App לכל האתר *@
-@using System.Net.Mail
 @using Model
 @inject HttpClient Http
 @inject NavigationManager Navigation
@@ -92,16 +91,27 @@
     {
         errorMessage = null;
 
-        // בדיקות קלט, לפני שפונים לשרת
-        usernameError = string.IsNullOrWhiteSpace(username) ? "שכחת את שם המשתמש" : "";
-        emailError = string.IsNullOrWhiteSpace(email) ? "שכחת את האימייל"
-                   : !MailAddress.TryCreate(email.Trim(), out _) ? "האימייל הזה לא נראה תקין" : "";
-        passwordError = string.IsNullOrWhiteSpace(password) ? "שכחת את הסיסמה" : "";
-        confirmError = string.IsNullOrWhiteSpace(confirmPassword) ? "צריך לאמת את הסיסמה"
-                     : password != confirmPassword ? "הסיסמאות לא תואמות" : "";
+        // בדיקות קלט לפני שפונים לשרת
+        // הכללים נמצאים במחלקה המשותפת UserValidator שב-Model ככה הדף וה-API בודקים אותו דבר
+        usernameError = UserValidator.ValidateUsername(username);
+        emailError = UserValidator.ValidateEmail(email);
+        passwordError = UserValidator.ValidatePassword(password);
+
+        // אימות הסיסמה שייך רק לטופס ולכן נשאר בדף
+        confirmError = "";
+        if (string.IsNullOrWhiteSpace(confirmPassword))
+        {
+            confirmError = "צריך לאמת את הסיסמה";
+        }
+        else if (password != confirmPassword)
+        {
+            confirmError = "הסיסמאות לא תואמות";
+        }
 
         if (usernameError != "" || emailError != "" || passwordError != "" || confirmError != "")
+        {
             return;
+        }
 
         isBusy = true;
         try
